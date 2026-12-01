@@ -2,8 +2,9 @@
   "mcpServers": {
     "spideriq-publish": {
       "command": "npx",
-      "args": ["-y", "@spideriq/mcp-publish"],
+      "args": ["-y", "--registry=https://npm.spideriq.ai", "@spideriq/mcp@1.105.0"],
       "env": {
+        "SPIDERIQ_MCP_MODE": "facade",
         "SPIDERIQ_FORMAT": "yaml",
         "npm_config_registry": "https://npm.spideriq.ai"
       }
