@@ -2,7 +2,7 @@
 
 This project uses SpiderPublish (SpiderIQ's content platform) to build, manage, and deploy websites.
 
-**Current package versions (1.11.0, 2026-05-09):** `@spideriq/cli@1.11.0`, `@spideriq/mcp-publish@1.11.0`, `@spideriq/core@1.10.0` — **94 atomic SpiderPublish tools** (pages, posts, docs, templates, components, domains, media, directory, playbook, scroll-sequence + section-override + component-propagation + local-upload one-shots; +1 from P2 Page Export + PageAuditor 2026-05-09; +5 from P4 Page Locking + Versions 2026-05-09). The `.mcp.json` in this starter kit pins `@spideriq/mcp-publish` instead of the kitchen-sink `@spideriq/mcp@1.11.0` (which also includes SpiderBook booking tools) — some IDE/LLM stacks silently drop tool injections above ~128 tools, and every tool schema re-injects into LLM context on every turn. If you need mail / leads / gate / admin / booking tools too, add a second MCP server entry for `@spideriq/mcp-mail` / `-leads` / `-gate` / `-admin`, or fall back to `@spideriq/mcp` for the whole surface.
+**Current package versions (2026-12-01):** `@spideriq/cli@1.87.0`, `@spideriq/mcp-publish@1.46.0`, `@spideriq/core@1.87.0` — **164 SpiderPublish tools** (pages, posts, docs, templates, components, domains, media, directory, playbook, scroll-sequence + section-override + component-propagation + local-upload one-shots; +1 from P2 Page Export + PageAuditor 2026-05-09; +5 from P4 Page Locking + Versions 2026-05-09). The `.mcp.json` in this starter kit runs `@spideriq/mcp@1.105.0` in facade mode (`SPIDERIQ_MCP_MODE=facade`): all 592 SpiderIQ tools behind a few search-and-call tools, so your editor never drops one for being over its limit. `@spideriq/mcp-publish` (164 tools, SpiderPublish only) still works; do not run both.
 
 ---
 

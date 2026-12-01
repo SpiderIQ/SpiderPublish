@@ -15,7 +15,7 @@ recipes / components / templates ready to extend.
 ```bash
 npx degit SpiderIQ/SpiderPublish/designer-kit my-templates-project
 cd my-templates-project
-# follow designer-kit/SETUP-PROMPT.md
+# follow SETUP-PROMPT.md (the copy puts it at the top of the folder)
 ```
 
 ## Agent skills (different door)
