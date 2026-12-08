@@ -52,9 +52,19 @@ content_visual_check(page_url="https://<site>/portal")
 
 New pages are `public` by default, so adding members never changes a page you didn't explicitly gate.
 
-## Managing members
+## Managing members, profiles and the community
 
-Members, groups, invitations, SSO providers, and record-level Data Restrictions are managed from the dashboard **Content → Users** area. The per-member management API is dashboard/session-scoped (not the public PAT surface today), so an agent sets a page's `access` via `page_set_access` and hands member administration to the site owner in the dashboard. Full agent tooling for member/group/SSO management is on the roadmap.
+Your agent can now run members and the community itself. The tools are in **`@spideriq/mcp` 1.108.0** (the full MCP package from the SpiderIQ registry, see the Quick Start registry step), **not** in `@spideriq/mcp-publish`. On the command line, `@spideriq/cli` 1.89.0 has `spideriq members` and `spideriq community`.
+
+| Area | Tools |
+|---|---|
+| Members (14) | `members_list` · `members_get` · `members_invite` · `members_approve` · `members_set_type` · `members_set_groups` · `members_ban` · `members_unban` · `members_delete_login` · `members_erase` · `members_profile_get` · `members_profile_set` · `members_profile_schema_get` · `members_profile_schema_set` |
+| Community (18) | `community_settings_get` · `community_settings_set` · `community_comments_list` · `community_comment_hide` · `community_comment_unhide` · `community_comment_pin` · `community_comment_unpin` · `community_comment_delete` · `community_reports_list` · `community_report_resolve` · `community_ban_commenting` · `community_unban_commenting` · `community_bans_list` · `community_rooms_list` · `community_messages_list` · `community_message_hide` · `community_message_unhide` · `community_message_delete` |
+
+- **Scopes.** Inviting and editing need a token with `members:write`, moderating needs `members:moderate`. A brand admin approves each scope. `members:read` is not enforced yet.
+- **Preview first.** `members_ban`, `members_delete_login` and `members_erase` (and the community deletes and bans) return a preview and a `confirm_token` on the first call; only the second call with that token acts.
+- **On the page.** Comments and likes are the `spideriq/community` component (put it in your post template once and every post gets it). Group chat is the `spideriq/community-chat` component ("Member chat rooms"): an All members room plus one room per member group, polled every 5 seconds.
+- **Profiles.** `members_profile_schema_set` picks which People fields of your CRM make up a member profile; members edit theirs at `/members/profile` on the site.
 
 ## Anti-patterns
 

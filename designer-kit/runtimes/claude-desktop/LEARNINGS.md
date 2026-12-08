@@ -2,6 +2,15 @@
 
 Things that cause silent failures or broken deploys. Read before building.
 
+## Dec 2026 — Ban, delete a login and erase now preview first: a bare token call is `428 CONFIRM_REQUIRED`
+
+Members gained agent tools (`members_*` and `community_*` in `@spideriq/mcp`, see `recipes/members-gated-page`). With them, the destructive member actions changed for token callers:
+
+- **The change.** A token (PAT) call to ban a member, delete a member's login or erase a member that sends neither `dry_run=true` nor a `confirm_token` now gets **`428 CONFIRM_REQUIRED`**. An older script that called these routes directly will start failing.
+- **The fix.** Call once with `dry_run=true`, read the preview (what goes, and what stays), then call again with the `confirm_token` it returned. The token is single-use: `409` if replayed, `410` if expired, `403` if it was minted for another member or action.
+- **Dashboard sessions are not affected.** The buttons in the dashboard keep their one-click confirm.
+- **Erase keeps the conversation.** An erased member's comments that have replies stay in place as "Deleted account" with the words removed, and their chat messages keep their place the same way. The preview tells you both counts before you confirm.
+
 ## Nov 2026 — Business-data reads take a content read key (`X-Content-Key`), in log mode today
 
 The business-data reads — the `idap.*` source doors (`/items`, `/items/{slug}`, `/aggregate`), `/content/leads/resolve` and the `/directory/*` doors — now read an `X-Content-Key` header.
