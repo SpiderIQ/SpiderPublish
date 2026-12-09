@@ -128,7 +128,7 @@ npx @spideriq/cli use <workspace>   # short id cli_xxx, brand slug, or company n
 
 > **Google Antigravity:** Antigravity starts MCP servers from `/`, so the MCP server never finds `./spideriq.json`. After binding, add `"SPIDERIQ_WORKSPACE": "<your cli_… id>"` (and `"SPIDERIQ_PROJECT_ID": "<proj_…>"` if you bound a site) to the server's `env` in `.mcp.json` or `~/.gemini/antigravity/mcp_config.json`, restart, and confirm with the MCP tool `get_auth_status` and `{"topic": "tenancy"}` → `resolved_via: "environment"`.
 
-From this point every dashboard call the CLI/MCP makes auto-rewrites to `/api/v1/dashboard/projects/{project_id}/...` and destructive operations go through a preview → confirm flow. Skip this step and your calls fall back to legacy URLs stamped `Deprecation: true` / `Sunset: 2026-05-14` — they work for now but will stop after that date.
+From this point every dashboard call the CLI/MCP makes auto-rewrites to `/api/v1/dashboard/projects/{project_id}/...` and destructive operations go through a preview → confirm flow. Skip this step and your calls fall back to legacy URLs. They still answer, but carry `Deprecation: true` and a `Sunset` date that has passed, so bind.
 
 ### 4. Ask your AI agent to build
 
