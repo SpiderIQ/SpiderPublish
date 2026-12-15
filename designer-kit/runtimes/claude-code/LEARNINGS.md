@@ -2,6 +2,16 @@
 
 Things that cause silent failures or broken deploys. Read before building.
 
+## Dec 2026 — Directory import: `prune` with a filter is now `422`; prune on the finish of a run
+
+`directory_import_from_idap` now walks a whole niche in pages of 5,000 (`after` + `run_id`, then `finish`), with the filters `categories_any`, `state`, `city_exact` / `cities` and a working `country_code`. See `recipes/directory`.
+
+- **The change.** `prune=true` together with a filter or a page cursor, outside a finish, is refused with a **`422`** that says why. Before, the same call archived every imported listing in the category that the filtered import did not produce, including those in other states.
+- **The fix.** Import without `prune`, walk the pages, then send `finish=true, prune=true` with the `run_id`. On the finish, prune stays inside the run's state, city and country. `dry_run=true` on the finish returns `would_prune` and changes nothing.
+- **Pick the niche from your data first.** `directory_idap_category_values` lists the category values your businesses carry, with counts. One trade is often spelled several ways; send them all in `categories_any`.
+- **Nothing re-imports on a schedule.** A directory is as current as the last import someone ran.
+- **Search, near me, the map box and filter counts are read options, not page features.** `directory_list_listings` and the public listings read take `q` (name only), `near` (up to 50 km), `bbox` and `facets`; the built-in directory pages do not use them.
+
 ## Dec 2026 — Ban, delete a login and erase now preview first: a bare token call is `428 CONFIRM_REQUIRED`
 
 Members gained agent tools (`members_*` and `community_*` in `@spideriq/mcp`, see `recipes/members-gated-page`). With them, the destructive member actions changed for token callers:

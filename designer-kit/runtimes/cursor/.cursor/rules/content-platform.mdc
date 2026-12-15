@@ -183,8 +183,8 @@ Directory pages are SEO-friendly category → city → listing hierarchies serve
 ```
 directory_create_category(name, slug, description)
 directory_bulk_upsert_listings(category_slug, listings=[{name, city, state, ...}])
-# OR pull from an IDAP bundle:
-directory_import_from_idap(category_slug, idap_bundle_id)
+# OR import a niche from the account's own business data (dry_run first; pages of 5000 via after + run_id, then finish):
+directory_import_from_idap(category_slug, categories_any=[...], state="NY", dry_run=true)
 content_deploy_site(dry_run=true) → confirm_token → confirm
 ```
 

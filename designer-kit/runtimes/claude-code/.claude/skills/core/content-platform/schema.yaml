@@ -103,8 +103,10 @@ tools:
     - directory_list_listings
     - directory_upsert_listing
     - directory_bulk_upsert_listings
-    - directory_import_from_idap       # pull normalized business data from an IDAP lead bundle
+    - directory_import_from_idap       # import a niche from the account's own business data: filters, pages of 5000 (after + run_id), finish + prune
+    - directory_idap_category_values   # the category values that business data carries, with counts (pick the niche)
     - directory_delete_listing
+    - directory_refresh_stats          # rebuild the city rollup; every write path already refreshes it
   playbook:
     # Task → tool-call sequence lookup. Agents call this FIRST when a task sounds vague.
     - content_get_playbook
@@ -175,8 +177,8 @@ blog_workflow:
 directory_workflow:
   slug_shape: "/{category}/{city}/{listing}"
   three_level_pages: true           # /directory, /directory/{cat}, /directory/{cat}/{city}, /directory/{cat}/{city}/{listing}
-  sitemap_inclusion: automatic      # listings + categories + cities are added to /sitemap.xml on publish
-  bulk_import_source: idap          # `directory_import_from_idap` expects an IDAP bundle id
+  sitemap_inclusion: automatic      # categories, city pages with 2+ listings and listings; a sitemap index past 45,000 addresses
+  bulk_import_source: idap          # `directory_import_from_idap` reads the account's own business data; filter with categories_any / state / city_exact
 
 propagation_workflow:
   version_bump_modes: [patch, minor, major]

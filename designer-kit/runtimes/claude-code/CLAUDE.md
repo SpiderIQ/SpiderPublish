@@ -471,10 +471,10 @@ SEO-friendly programmatic pages at `/directory`, `/directory/{category}`, `/dire
 # 1. Category
 directory_create_category(name="Plumbers", slug="plumbers", description="Licensed plumbers and emergency services")
 
-# 2. Listings — bulk insert JSON array OR pull normalized data from an IDAP bundle
+# 2. Listings — bulk insert a JSON array OR import from the account's own business data
 directory_bulk_upsert_listings(category_slug="plumbers", listings=[...])
-# OR
-directory_import_from_idap(category_slug="plumbers", idap_bundle_id="<bundle_id>")
+# OR (dry_run first; pages of 5000 via after + run_id, then finish; see recipes/directory)
+directory_import_from_idap(category_slug="plumbers", categories_any=["Plumber"], state="FL", dry_run=true)
 
 # 3. Deploy
 content_deploy_site(dry_run=true) → confirm_token → confirm

@@ -44,21 +44,44 @@ directory_bulk_upsert_listings(
 
 Returns `{upserted: N, failed: 0, affected_cities: ["miami-beach-florida", ...]}`. No publish step (listings default to `status: "published"`). No deploy step — the public `/directory/*` routes render live.
 
-### Import from the site's own business data — one call
+### Import a niche from the site's own business data, page by page
 
-If the account has run SpiderMaps, SpiderSite, SpiderCompanyData or SpiderPeople, the businesses are already stored and you do not need a file at all:
+If the account has run SpiderMaps, SpiderSite, SpiderCompanyData or SpiderPeople, the businesses are already stored and you do not need a file at all. The page cursor, the filters below and `directory_idap_category_values` ship in `@spideriq/mcp-publish@1.50.0+`, kitchen-sink `@spideriq/mcp@1.109.0+` and `@spideriq/cli@1.90.0+`.
+
+**1. Pick the niche from the values the data actually carries.** Businesses label one trade several ways, so list the values first:
+
+```
+directory_idap_category_values(contains = "marketing", limit = 20)
+# → { values: [{ value: "Marketing agency", count: 583 }, ...], truncated, cached }
+```
+
+Biggest first, at most 500 values, cached for ten minutes. CLI: `spideriq directory idap-categories --contains marketing`.
+
+**2. Preview with a dry run.** It returns the counts and the businesses it would load, and writes nothing:
 
 ```
 directory_import_from_idap(
-  category_slug   = "plumbers",
-  category_filter = "Plumber",     # matches the business's own category list
-  country_code    = "US",          # ISO-2, uppercase, exact
-  city            = "Miami",       # substring match
-  rating_min      = 4.0,           # inclusive
-  limit           = 5000,          # hard cap 5000
-  prune           = False          # see Staleness
+  category_slug  = "digital-marketing",
+  categories_any = ["Marketing agency", "Internet marketing service"],   # any of these values
+  state          = "NY",               # "NY" or "New York"
+  dry_run        = True
 )
 ```
+
+The filters combine with AND: `categories_any` (up to 500 values), `state`, `city_exact` / `cities` (exact town names; pair with `state`), `country_code`, `rating_min`. `city` is still a substring match (`"Chicago"` also matches Chicago Heights), so prefer `city_exact`.
+
+**3. Walk it.** A call reads at most `limit` businesses (default and maximum 5000). When more match, the answer says `truncated: true` and carries `next_after` and `run_id`; send both back for the next page, and each business is read once. Close the run with `finish`:
+
+```
+directory_import_from_idap(category_slug = "digital-marketing", categories_any = [...], state = "NY")
+# → truncated: true, next_after, run_id
+directory_import_from_idap(category_slug = "digital-marketing", after = next_after, run_id = run_id)
+# → ... until truncated: false
+directory_import_from_idap(category_slug = "digital-marketing", run_id = run_id, finish = True, prune = True)
+# → { finished: true, pages, source_rows, area, pruned }
+```
+
+Walk a big account one state at a time: one run per state keeps each finish inside its state.
 
 It reads the store directly — no export step, no sync pipeline — and carries every column the data declares: into a typed column where one exists, otherwise into the listing's `data` object. Read `fields_mapped` in the response to see what landed.
 
@@ -100,7 +123,7 @@ seo_title_template:       "Best {category} in {city} | Your Brand"
 seo_description_template: "Compare top-rated {category} in {city}. Ratings, reviews, hours, directions."
 ```
 
-Every category, every `(category, city)`, and every published listing auto-lands in `/sitemap.xml` with `<lastmod>` and `<changefreq>weekly</changefreq>`.
+Categories with listings, city pages with at least two listings, and every published listing land in `/sitemap.xml`, each with its own `<lastmod>`. A city page with a single listing stays out as a thin page. Past 45,000 addresses `/sitemap.xml` becomes a sitemap index over `/sitemap-{file}.xml` files (`directory`, `listings-1`, `listings-2`, … at 45,000 listings each). A site served by its **own** Cloudflare Worker gets the index only once that Worker forwards `/sitemap-*.xml`.
 
 ### What a listing page puts in `<head>`
 
@@ -169,20 +192,22 @@ They do not error. They render as empty strings, silently, at HTTP 200. Use `lis
 
 **Both import paths are an UPSERT and neither removes anything.** A business deleted from the source, or renamed so it derives a different slug, leaves its old listing published forever, and every re-import drifts the category further from its source. Nothing errors.
 
-The fix is `prune`, and it is **off by default**:
+The fix is `prune`, and it is **off by default**. Prune on the **finish** of a run:
 
 ```
-directory_import_from_idap(category_slug = "plumbers", ..., prune = True)
+directory_import_from_idap(category_slug = "plumbers", run_id = run_id, finish = True, prune = True)
 ```
 
-`prune` **archives** (`status: "archived"` — never deletes, and reversible with `directory_upsert_listing`) every listing this import's own result set did not produce.
+`prune` **archives** (`status: "archived"` — never deletes, and reversible with `directory_upsert_listing`) the listings this import owns that the run did not produce. On a finish it stays inside the run's state, city and country: a listing in another state stays published. Bulk-upserted listings are never touched. `dry_run = True` on the finish returns `would_prune` and changes nothing.
 
-It refuses rather than guess, and names the refusal in `prune_skipped_reason`:
+⚠️ **Older versions pruned the whole category.** Before the page cursor, `prune` with a filter archived every imported listing in the category that the filtered import did not produce, including those in other states. Now `prune` with a filter or a page cursor, outside a finish, is refused with a **422** that says why. A script that sent `prune = True` with `state` or `city` gets the 422 instead of the old archive: move `prune` to the finish call.
+
+When it cannot prune safely it skips and names the reason in `prune_skipped_reason`:
 
 | reason | why refusing is correct |
 |---|---|
 | `source_returned_no_rows` | an empty result is far more often a filter that matched nothing than a category that genuinely emptied. Pruning there would archive everything. |
-| `source_truncated_at_limit` | the read hit `limit`, so "absent from this page" is a pagination artefact, not a deletion. Raise `limit` or narrow the filter. |
+| `source_truncated_at_limit` | the read hit `limit`, so "absent from this page" is a pagination artefact, not a deletion. Walk the pages and prune on the finish. |
 
 A refusal is an **answer**, not a transient error: re-running unchanged refuses identically. Change the inputs.
 
@@ -196,7 +221,7 @@ There is no scheduler. Re-running the import is a decision someone makes.
 template_update_config(directory_base = "ls")   →  /ls/plumbers/miami-florida/aqua-fix
 ```
 
-The old `/directory/...` URLs keep serving as permanent **301** redirects and `sitemap.xml` switches to advertising only the new prefix. It is rejected if malformed, if it collides with a reserved namespace (`blog`, `docs`, `changelog`, `press`, `newsroom`, `f`, `lp`, `api`), or if it collides with an existing page slug.
+The old `/directory/...` URLs keep serving as permanent **301** redirects and `sitemap.xml` switches to advertising only the new prefix. It is rejected if malformed, if it collides with a reserved namespace (`admin`, `api`, `blog`, `book`, `changelog`, `courses`, `dashboard`, `docs`, `f`, `l`, `lp`, `members`, `new`, `newsroom`, `press`), or if it collides with an existing page slug or collection address. The same list (plus the site's own directory folder) is refused as a collection address, with a 422 "is a reserved namespace".
 
 🔴 **The rename is not atomic — do it and deploy in one operation.** The prefix is read from two places at different speeds: the API and `sitemap.xml` read a database column and move immediately, while the renderer reads a deploy-time config and only moves when you deploy. In the gap, the sitemap advertises addresses the site does not serve yet. Never rename while deploys are failing.
 
@@ -223,6 +248,22 @@ directory_list_listings(category_slug="plumbers", city="Miami Beach")
 # → paginated result set, including your freshly imported rows
 ```
 
+### Read options for your own front end
+
+`directory_list_listings` and the public listings read take optional search and map options, for a site's own front end, an agent-built page or a Worker:
+
+| Option | What it does |
+|---|---|
+| `q` | search the business **name**, 3 to 100 characters |
+| `near`, `radius_km` | `"lat,lng"` and a radius up to 50 km: nearest first, each with `distance_km` |
+| `bbox` | `"minLng,minLat,maxLng,maxLat"`, at most 5 degrees wide and tall; not with `near` |
+| `facets` | `"category,state,city"`: counts per value, each ignoring its own filter |
+| `fields` | `summary` (adds `photo_url`) or `points` (just a map pin) |
+| `after` | the previous page's `next_cursor`: walks every listing once |
+| `updated_since` | what changed since a time, plus a `removed` list |
+
+With none set, the answer is the old one. ⚠️ **The built-in directory pages do not use these options.** They ask only for a page, a category and a city, so search, near me, the map box and filter counts appear only on a front end you build.
+
 ### Rebuild the city_stats materialized view manually
 
 ```
@@ -242,7 +283,7 @@ Normally auto-refreshed on `directory_bulk_upsert_listings` success. Call manual
 
 - You have fewer than 20 listings — just make normal pages
 - Your "listings" are actually products (SKUs) — use blog posts or a separate product model
-- You need complex faceted filtering (price range, distance radius, tag intersection) — directory is single-axis (category + city). For richer search, pair with a dedicated search index.
+- You need complex filtering on the built-in pages (price range, tag intersection). The built-in pages are single-axis (category + city). Name search, near me up to 50 km, a map box and filter counts exist as read options for your own front end (see above); for anything past those, pair with a dedicated search index.
 
 ## Anti-patterns
 
