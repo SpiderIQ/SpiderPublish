@@ -29,7 +29,7 @@ Multi-tenant content management: pages, blog posts, docs, navigation, site setti
 | Custom component (Tier 1) | `content_create_component` → `content_publish_component` (dry_run → confirm) → reference from page block |
 | Custom component (Tier 3 with CDN deps) | `content_list_cdn_allowlist` → `content_create_component(dependencies=[...])` → `content_publish_component` |
 | Framework component (Tier 4) | `content_create_component(framework="react", source_code="...")` → `content_publish_component` → poll `get_build_status` until success |
-| Custom domain | `content_add_domain` → `content_verify_domain` → `content_set_primary_domain` → deploy |
+| Custom domain | `content_add_domain` → the owner adds two DNS records: `TXT` `_spideriq-verify.<domain>` = the returned `verification_token` (proves ownership), `CNAME` to `sites.spideriq.ai` (sends visitors) → `content_verify_domain` (422 names the missing `TXT`; a `CNAME` is not proof) → `content_set_primary_domain` → deploy |
 | Change a shared component everywhere | `component_update_and_propagate(slug, html_template=..., bump="patch", dry_run=true)` → confirm_token → same call with `confirm_token` → deploy |
 | Unroll a bad component change | `component_rollback(slug, version=<previous>)` → deploy |
 | Override a single section for one tenant | `content_get_section_source("footer")` → `content_override_section("footer", liquid_source=...)` |

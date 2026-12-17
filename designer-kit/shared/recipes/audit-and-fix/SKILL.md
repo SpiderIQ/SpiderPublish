@@ -73,7 +73,7 @@ The auditor surfaces the problem and a `suggested_fix`; the agent decides how to
 | `block.scroll_sequence_empty_frames` | `content_update_page(page_id, blocks=<edited>)` — set `props.frames` (array of URLs) OR `props.count` + `props.base_url` + `props.pattern` on the offending block |
 | `page.empty_seo_title` / `_description` | `content_update_page(page_id, seo_title=…, seo_description=…)` — 50–60 chars title, 140–160 chars description |
 | `site.missing_favicon` / `_default_og_image` | `content_update_settings(favicon_url=…, default_og_image_url=…)` — public 32×32 PNG / 1200×630 PNG |
-| `site.no_verified_primary_domain` | `content_add_domain(domain=…)` then DNS verification + `content_set_primary_domain(domain=…)` |
+| `site.no_verified_primary_domain` | `content_add_domain(domain=…)`, then the `TXT` record `_spideriq-verify.<domain>` + `content_verify_domain`, then `content_set_primary_domain(domain=…)` |
 | `component.kind_null_with_dependencies` | `content_update_component(component_id, kind=…)` — one of `static` / `interactive` / `dynamic` / `extension` |
 | `component.global_empty_agent_meta` | `content_update_component(component_id, agent_meta={tags:[…], kind:…})` |
 | `block.legacy_data_layout` / `block.legacy_data_binding` | `content_update_page(page_id, blocks=<edited>)` — move `data.layout` to top-level `layout`; same for `data_binding` |

@@ -61,7 +61,7 @@ follow_up:
 
   fix_no_primary_domain:
     when: "audit.site_level[].rule_id == 'site.no_verified_primary_domain'"
-    how: "content_add_domain(domain=...) then DNS verification + content_set_primary_domain(domain=...)"
+    how: "content_add_domain(domain=...), then the TXT record _spideriq-verify.<domain> + content_verify_domain, then content_set_primary_domain(domain=...)"
 
   fix_latent_tier3:
     when: "audit.component_level[].rule_id == 'component.kind_null_with_dependencies'"
