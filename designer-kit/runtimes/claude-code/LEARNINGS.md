@@ -10,7 +10,7 @@ Things that cause silent failures or broken deploys. Read before building.
 - **The fix.** Import without `prune`, walk the pages, then send `finish=true, prune=true` with the `run_id`. On the finish, prune stays inside the run's state, city and country. `dry_run=true` on the finish returns `would_prune` and changes nothing.
 - **Pick the niche from your data first.** `directory_idap_category_values` lists the category values your businesses carry, with counts. One trade is often spelled several ways; send them all in `categories_any`.
 - **Nothing re-imports on a schedule.** A directory is as current as the last import someone ran.
-- **Search, near me, the map box and filter counts are read options, not page features.** `directory_list_listings` and the public listings read take `q` (name only), `near` (up to 50 km), `bbox` and `facets`; the built-in directory pages do not use them.
+- **The finder comes with the default theme; restyle it with settings, not templates.** `/search`, `/near`, `/map`, `/state/{code}` and `/list-your-business` under the directory address read `search` (every word), `location`, `near` (up to 200 km), `bbox` and `facets`. Set the niche's words in `extensions.directory`; no deploy. For counts and map pins on your own front end, read `directory_summary` and `directory_points` instead of paging the listings.
 
 ## Dec 2026 — Ban, delete a login and erase now preview first: a bare token call is `428 CONFIRM_REQUIRED`
 

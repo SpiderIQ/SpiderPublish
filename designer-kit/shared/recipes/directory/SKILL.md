@@ -251,14 +251,41 @@ directory_list_listings(category_slug="plumbers", city="Miami Beach")
 | Option | What it does |
 |---|---|
 | `q` | search the business **name**, 3 to 100 characters |
-| `near`, `radius_km` | `"lat,lng"` and a radius up to 50 km: nearest first, each with `distance_km` |
+| `search` | 2 to 100 characters: **every** word must appear somewhere in the listing (name, city, state code or full name, address, description, category name, ZIP, services, subtypes, categories, brands, local tags, SEO summary). Never phone, email or website |
+| `location` | 2 to 100 characters, split on spaces and commas: every part must appear in the city, state or ZIP (`"houston tx"`, `"77002"`) |
+| `near`, `radius_km` | `"lat,lng"` and a radius up to 200 km (default 25): nearest first, each with `distance_km` |
 | `bbox` | `"minLng,minLat,maxLng,maxLat"`, at most 5 degrees wide and tall; not with `near` |
 | `facets` | `"category,state,city"`: counts per value, each ignoring its own filter |
-| `fields` | `summary` (adds `photo_url`) or `points` (just a map pin) |
+| `fields` | `summary` (adds `photo_url`) or `points` (a map pin: ids, name, category, latitude, longitude, city, state, rating, review_count) |
 | `after` | the previous page's `next_cursor`: walks every listing once |
 | `updated_since` | what changed since a time, plus a `removed` list |
 
-With none set, the answer is the old one. ⚠️ **The built-in directory pages do not use these options.** They ask only for a page, a category and a city, so search, near me, the map box and filter counts appear only on a front end you build.
+With none set, the answer is the old one. A refused option answers `422` with `error.code` `invalid_directory_query`, naming the option and its limit.
+
+### Whole-site reads — counts and map pins in two calls
+
+A page never lists every listing to build its counts or its map. Two cached reads answer both, each gzipped with an `ETag` (send it back as `If-None-Match`; an unchanged directory answers `304`):
+
+```
+directory_summary({ domain: "your-site.com" })
+# → { version, totals: { listings, categories, cities, states },
+#     categories: [{ slug, name, listing_count, city_count }], states: [...], cities: [...] }
+
+directory_points({ domain: "your-site.com", state: "TX" })
+# → { version, fields: ["public_id","slug","name","category_slug","lat","lng","rating"], total, points: [[...], ...] }
+```
+
+Over HTTP: `GET /content/directory/summary` and `GET /content/directory/points[?category=&state=]`. CLI: `spideriq directory summary <domain>` and `spideriq directory points <domain>`. Needs `@spideriq/mcp-publish` 1.52.0 or `@spideriq/mcp` 1.115.0.
+
+### A finder out of the box — restyle it, do not build it
+
+The default theme gives every directory finder pages under `/{directory_base}`: `/search?search=&location=`, `/near?near=lat,lng`, `/map`, `/state/{code}`, `/brands` (only when the site lists brands), `/l/{slug}-{public_id}` (a short link) and `/list-your-business`. Those words are page addresses, so a category cannot use them as its slug.
+
+Restyle the finder with **settings, never a template**: `content_update_settings({ extensions: { directory: { ... } } })`. It takes `words` (the niche's nouns and headings, e.g. `listing: "gun range"`), `category_labels`, `brands`, `hero_chips`, `popular_searches`, `how_it_works`, `page_size`, `near_radius_km` (1 to 200), `distance_unit`, `map` and `signup_form_id`. A settings change needs no deploy. Once these settings exist, the category, city and listing pages also gain sort, filters, a map and nearby listings; without them they render as before.
+
+A site built from pages and parts uses the eight directory parts instead: `sys-directory-search`, `-results`, `-filters`, `-card`, `-profile`, `-map`, `-near-me` and `-list-your-business`. Insert one with `page_insert_section({ page_id, component_slug, props })`.
+
+A site that keeps its own copy of the directory templates keeps its old look until those copies are refreshed.
 
 ### Rebuild the city_stats materialized view manually
 
@@ -279,7 +306,7 @@ Normally auto-refreshed on `directory_bulk_upsert_listings` success. Call manual
 
 - You have fewer than 20 listings — just make normal pages
 - Your "listings" are actually products (SKUs) — use blog posts or a separate product model
-- You need complex filtering on the built-in pages (price range, tag intersection). The built-in pages are single-axis (category + city). Name search, near me up to 50 km, a map box and filter counts exist as read options for your own front end (see above); for anything past those, pair with a dedicated search index.
+- You need filtering the finder does not offer (price range, tag intersection). The finder pages search every word, near me up to 200 km, a map box and filter counts by category, state and city; for anything past those, pair with a dedicated search index.
 
 ## Anti-patterns
 
