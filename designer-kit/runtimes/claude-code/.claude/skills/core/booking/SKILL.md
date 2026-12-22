@@ -84,6 +84,19 @@ The Liquid tag works in any page template or theme section. Example in a landing
 
 The tag expands to a `<spider-booking-widget flow-id="...">` custom element that fetches the flow from the public render endpoint at request time. The renderer honours `Accept-Language` for labels.
 
+## Book button and My bookings link (marketplace parts)
+
+Two ready parts on the marketplace shelf, category `booking`, for when the booking should open beside the page instead of inside it:
+
+- **`sys-booking-button`** — a button that opens the booking in a side panel (full screen on a phone; Esc closes it). Set `flow_id` to a booking published on the **same** site; empty `flow_id` renders nothing. Optional: `label` (default "Book online"), `panel_title`, `align` (`left` · `center` · `right`). It is a real link to `/f/<flow_id>`, so without JavaScript it opens the booking page.
+- **`sys-my-bookings-link`** — a link to `/members/booked-by-me`. A signed-in member with bookings coming sees the count; signed out, or if the count cannot be read, it is a plain link. Optional: `label`, `show_count`, `count_label` (`{count} coming`).
+
+```
+content_list_marketplace_components(category="booking")   # both parts, each with its agent_meta
+```
+
+Insert them like any other marketplace component. Help with pictures: https://publish.spideriq.ai/docs/forms-and-booking/booking-buttons
+
 ## Managing bookings
 
 ```
