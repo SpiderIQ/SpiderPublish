@@ -2,6 +2,15 @@
 
 Things that cause silent failures or broken deploys. Read before building.
 
+## Dec 2026 — Your agent can build the whole website as a folder; a save is never live
+
+The `site_*` tools in `@spideriq/mcp` (1.113.0+) and `spideriq site` in `@spideriq/cli` (1.92.0+) give an agent the website as plain files: `site.html`, `header.html`, `footer.html`, `pages/`, `sections/`. See `recipes/website-folder`.
+
+- **A build key cannot publish.** It saves, checks and previews. Publish and undo need the person's `site:publish` key; a build key gets a refusal in plain words. Give the person the preview link instead.
+- **Check before you say done.** `site_check` opens every page in a real browser and returns each problem with its fix. Apply the fix word for word and check again.
+- **`PARTS.md` and `parts/` are read-only** (`409 folder.read_only`). Put your own section in `sections/`.
+- **Buttons: use the shared classes.** Every page loads `sq-btn sq-btn-primary`, `sq-btn-secondary`, `sq-btn-sm` and `sq-container` in the theme's colours. They do not reach inside most components.
+
 ## Dec 2026 — Directory import: `prune` with a filter is now `422`; prune on the finish of a run
 
 `directory_import_from_idap` now walks a whole niche in pages of 5,000 (`after` + `run_id`, then `finish`), with the filters `categories_any`, `state`, `city_exact` / `cities` and a working `country_code`. See `recipes/directory`.

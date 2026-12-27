@@ -1,0 +1,9 @@
+{
+  "title": "Website Folder — your agent builds the site, the person publishes",
+  "summary": "Build or change a whole website as a folder of plain files (site.html, header.html, footer.html, pages/, sections/, read-only PARTS.md + parts/): read it with site_list/site_read, change it with site_edit/site_write (base_version), run site_check and apply each finding's fix, then give the person a site_preview link. A build key never publishes: the person publishes with their own key. Start a new site from an approved starter (site_starters, site_create). Use the shared sq-btn / sq-container classes for buttons and widths that match the theme. Use whenever the user asks to 'build my website', 'make a site for my business', 'change the home page', 'redo the header', or 'start a site from a starter'.",
+  "createdAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "references": [
+    "shared/recipes/website-folder/"
+  ]
+}
