@@ -720,8 +720,10 @@ From step 5 on, every dashboard call auto-rewrites to `/api/v1/dashboard/project
 template_get_help                     → 0. Read the full content reference (tasks index, chrome_override, theme_palette, session_binding, deploy_workflow)
 content_update_settings               → 1. REQUIRED: Set site_name + optional theme palette (see Theme Palette below)
    └─ default dry_run=true            →    First call returns preview + confirm_token. Call again with confirm_token to apply.
+                                        custom_head_scripts must close every <style>/<script>/<!-- and carry no <html>/<head>/<body>, or the save is a 422
 content_update_navigation             → 2. Set up header menu items (not gated)
 content_create_page                   → 3. Create pages with blocks (slug "home" for homepage; template picks layout — see Page Templates; not gated)
+                                        starter: true (no blocks) starts the page from its template's working hero/features/CTA blocks instead of empty
 content_publish_page                  → 4. REQUIRED: Publish at least 1 page
    └─ default dry_run=true            →    Same two-step flow
 template_apply_theme                  → 5. REQUIRED: Apply "default" theme
