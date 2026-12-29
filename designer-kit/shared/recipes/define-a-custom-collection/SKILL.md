@@ -63,6 +63,53 @@ Add a `relationship` field to the schema to link a record to another collection 
 linked record one level (batched — a hundred related rows stay fast); `depth=0` returns just the
 ids.
 
+## Let your members add their own records
+
+A collection can open to your site's **signed-in members** (set up member sign-in first: see the
+members-gated-page recipe). Each member adds, edits and deletes **their own** records: a pet, an
+offer, a shop. Every record gets its own page at the collection's `route_base`, and belongs to the
+person who made it, in your CRM.
+
+```
+# 1. Open the collection to members (who may add, and how many each keeps)
+collection_update(slug = "pets", members_may_create = true,
+                  member_types = ["owner"],      # or omit: every member may add
+                  member_record_cap = 3,         # 1–1000, default 20
+                  singular_label = "Pet")        # the member sees "Add: Pet"
+# Members now find "Add: Pet" on /members/records; a saved pet renders at /pets/<slug>.
+
+# 2. Optional: review before anything shows. One switch per site, OFF by default.
+collection_member_settings(in_review = true)
+# With review on, a new record or an edit waits; the live record stays as it was meanwhile.
+
+# 3. Read what waits, then approve or refuse (the member reads the reason)
+collection_record_waiting(collection = "pets")
+collection_record_review(collection = "pets", record_id = <id>, decision = "approve")
+collection_record_review(collection = "pets", record_id = <id>, decision = "refuse",
+                         reason = "Please add a photo of the pet")
+
+# 4. Undo: every record keeps its last 20 versions
+collection_record_versions(collection = "pets", record_id = <id>)
+collection_record_restore(collection = "pets", record_id = <id>, version = <n>)
+
+# 5. One member is a problem: take all their records off the site, nothing deleted (gated)
+collection_member_unpublish(link_id = <owner.link_id>, dry_run = true)   # → confirm_token
+collection_member_unpublish(link_id = <owner.link_id>, confirm_token = "cft_...")
+```
+
+Same in the CLI: `spideriq content collections update pets --members --member-types owner
+--member-cap 3 --singular Pet`, `members-review on`, `records waiting|approve|refuse|versions|restore`,
+`unpublish-member <link_id>`. The six team tools are in the full `@spideriq/mcp` package (1.120.0+).
+
+- **A member only reaches their own records.** Another member's record answers as if it does
+  not exist.
+- **Your team still edits every record** with the normal record tools; the records screen shows
+  who made each one.
+- **Erasing a member deletes the records they made on that site**, with their photos and versions.
+  The erase preview counts them first.
+- Step by step, with screenshots:
+  https://publish.spideriq.ai/docs/building-your-site/member-records
+
 ## Gotchas
 
 - **Slugs use hyphens, not underscores** — `case-studies`, not `case_studies`.

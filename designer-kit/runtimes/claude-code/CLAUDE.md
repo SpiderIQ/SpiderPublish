@@ -1099,6 +1099,8 @@ updateCollection(slug="case-studies", is_public=true)
 
 **Records link to each other** (or to `posts`/`authors`) with simple relationship fields; a `depth` knob hydrates one level, batched (no N+1). **Gotchas:** slugs use hyphens not underscores (`case-studies`); unknown `data` fields are **rejected (422)**, not dropped; **reads use the record slug, writes use the record id**; publishing ≠ deploying; collection/record creates enforce your plan's `max_collections` / `max_records` caps (403). Render with **[skills/recipes/build-a-dynamic-component/](./skills/recipes/build-a-dynamic-component/SKILL.md)**. Full recipe: **[skills/recipes/define-a-custom-collection/](./skills/recipes/define-a-custom-collection/SKILL.md)** · Docs: https://publish.spideriq.ai/docs/ai-agents/custom-collections.
 
+**Members add their own records.** Open a collection to your site's signed-in members (`collection_update` with `members_may_create: true`, plus `member_types` and `member_record_cap`) and each member adds, edits and deletes their own records, each with its own page and tied to them in your CRM. One review switch per site (`collection_member_settings`, off by default) makes new records and edits wait; your team approves or refuses with `collection_record_waiting` and `collection_record_review`, undoes with `collection_record_versions` / `collection_record_restore`, and takes one member's records down with `collection_member_unpublish` (full `@spideriq/mcp`). See the custom-collection recipe, *Let your members add their own records*.
+
 ### Dynamic Landing Pages
 URL: `/lp/{page_slug}/{google_place_id}` or `/lp/{page_slug}/{salesperson}/{google_place_id}`
 
