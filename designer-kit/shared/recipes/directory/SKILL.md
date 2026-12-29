@@ -295,6 +295,22 @@ directory_refresh_stats()
 
 Normally auto-refreshed on `directory_bulk_upsert_listings` success. Call manually if you've been hand-editing rows or importing via raw SQL.
 
+### Let the businesses claim their listing
+
+A business proves a listing is theirs on your site and becomes an owner. The claim door is public; the site is named by its host (or an `X-Content-Domain` header).
+
+```
+POST /api/v1/content/directory/claims {public_id, campaign?}         → 201 claim_id + routes
+POST /api/v1/content/directory/claims/{id}/send-code {local_part}    → a 6-digit code to <local_part>@<the listing's own domain>
+POST /api/v1/content/directory/claims/{id}/confirm {code, name}      → claimed: true
+POST /api/v1/content/directory/claims/{id}/ask-team {name, role, callback_phone, email}  → your team decides
+```
+
+- The code goes only to an address **at the listing's own website domain**; with no domain, the business asks your team. The code works 10 minutes and 5 tries.
+- The door is the API; ready-made claim screens for your site are coming. Until your site has a claim page, build one on these calls. An outreach link such as `/claim/<public_id>?c=<campaign>` holds no secret (pass the `c` value as `campaign`), so a forwarded link is harmless.
+- The claimant becomes a member of the site and an owner. One business can have several equal owners; owners cannot remove each other.
+- Your team's side, in the full `@spideriq/mcp` server (not `@spideriq/mcp-publish`): `directory_claims_list`, `directory_claim_approve`, `directory_claim_refuse` (the reason is emailed), `directory_listing_owners`, `directory_owner_remove`. The three writes preview first and act on a second call with `confirm_token`. CLI: `spideriq directory claims list|approve|refuse` and `spideriq directory owners list|remove`.
+
 ## When to use
 
 - You have an SEO strategy around "best {category} in {city}" long-tail queries
