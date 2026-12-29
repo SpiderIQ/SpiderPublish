@@ -385,6 +385,8 @@ directory_bulk_upsert_listings(
 
 No publish step. No deploy step. `city_slug` computed automatically from `city + state`. Full recipe: **[skills/recipes/directory/](./skills/recipes/directory/SKILL.md)** · Example: **[examples/directory-bulk-import.sh](./examples/directory-bulk-import.sh)**.
 
+**Claims.** The businesses in a directory can claim their own listing: a 6-digit code to an address at their own website, or your team decides. Several equal owners per business; your team approves, refuses and removes owners with `directory_claims_list`, `directory_claim_approve`, `directory_claim_refuse`, `directory_listing_owners` and `directory_owner_remove` (full `@spideriq/mcp`). See the directory recipe, *Let the businesses claim their listing*.
+
 ### Custom Collections (define your own content type, v2.10.0+)
 
 When pages, posts, and docs don't fit, define your **own** content type — case studies, team, FAQs, products. You declare the schema, author the rows, and every published record renders as a first-class page (its own slug, SEO, pretty URL `/{route_base}/{slug}`, and a multi-format body: blocks / Tiptap / Markdown / HTML). The flow is **define → fill → publish → expose → render → deploy**.
