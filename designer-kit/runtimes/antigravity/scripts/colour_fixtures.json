@@ -1,0 +1,536 @@
+{
+ "alias_tokens_ok": {
+  "ok": true,
+  "tokens_used": [
+   "bg-elevated",
+   "border-subtle",
+   "text"
+  ],
+  "violations": []
+ },
+ "bare_color_fn": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "color",
+    "color: color(display-p3 1 0 0)"
+   ]
+  ]
+ },
+ "bare_hex": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "#ff0000",
+    "color: #ff0000"
+   ]
+  ]
+ },
+ "bare_hsl": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "hsl",
+    "color: hsl(200 50% 50%)"
+   ]
+  ]
+ },
+ "bare_named": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "white",
+    "color: white"
+   ]
+  ]
+ },
+ "bare_oklch": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "oklch",
+    "color: oklch(0.7 0.1 200)"
+   ]
+  ]
+ },
+ "bare_rgb": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "rgb",
+    "background: rgb(10,20,30)"
+   ]
+  ]
+ },
+ "bare_rgba_spaces": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "rgba ",
+    "background: rgba ( 0 0 0 / 50% )"
+   ]
+  ]
+ },
+ "bare_short_hex": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "#abc",
+    "border: 1px solid #abc"
+   ]
+  ]
+ },
+ "clean_tokens": {
+  "ok": true,
+  "tokens_used": [
+   "body-text",
+   "surface"
+  ],
+  "violations": []
+ },
+ "comment_hidden": {
+  "ok": true,
+  "tokens_used": [
+   "heading"
+  ],
+  "violations": []
+ },
+ "declared_emitted_name": {
+  "ok": false,
+  "tokens_used": [
+   "primary"
+  ],
+  "violations": [
+   [
+    "bare_colour",
+    "#000",
+    "--primary: #000"
+   ]
+  ]
+ },
+ "empty": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "every_named_colour": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "black",
+    "color: black"
+   ],
+   [
+    "bare_colour",
+    "white",
+    "color: white"
+   ],
+   [
+    "bare_colour",
+    "red",
+    "color: red"
+   ],
+   [
+    "bare_colour",
+    "green",
+    "color: green"
+   ],
+   [
+    "bare_colour",
+    "blue",
+    "color: blue"
+   ],
+   [
+    "bare_colour",
+    "yellow",
+    "color: yellow"
+   ],
+   [
+    "bare_colour",
+    "orange",
+    "color: orange"
+   ],
+   [
+    "bare_colour",
+    "purple",
+    "color: purple"
+   ],
+   [
+    "bare_colour",
+    "pink",
+    "color: pink"
+   ],
+   [
+    "bare_colour",
+    "brown",
+    "color: brown"
+   ],
+   [
+    "bare_colour",
+    "gray",
+    "color: gray"
+   ],
+   [
+    "bare_colour",
+    "grey",
+    "color: grey"
+   ],
+   [
+    "bare_colour",
+    "cyan",
+    "color: cyan"
+   ],
+   [
+    "bare_colour",
+    "magenta",
+    "color: magenta"
+   ],
+   [
+    "bare_colour",
+    "lime",
+    "color: lime"
+   ],
+   [
+    "bare_colour",
+    "navy",
+    "color: navy"
+   ],
+   [
+    "bare_colour",
+    "teal",
+    "color: teal"
+   ],
+   [
+    "bare_colour",
+    "olive",
+    "color: olive"
+   ],
+   [
+    "bare_colour",
+    "maroon",
+    "color: maroon"
+   ],
+   [
+    "bare_colour",
+    "silver",
+    "color: silver"
+   ],
+   [
+    "bare_colour",
+    "gold",
+    "color: gold"
+   ],
+   [
+    "bare_colour",
+    "beige",
+    "color: beige"
+   ],
+   [
+    "bare_colour",
+    "ivory",
+    "color: ivory"
+   ],
+   [
+    "bare_colour",
+    "crimson",
+    "color: crimson"
+   ],
+   [
+    "bare_colour",
+    "indigo",
+    "color: indigo"
+   ],
+   [
+    "bare_colour",
+    "violet",
+    "color: violet"
+   ],
+   [
+    "bare_colour",
+    "salmon",
+    "color: salmon"
+   ],
+   [
+    "bare_colour",
+    "khaki",
+    "color: khaki"
+   ],
+   [
+    "bare_colour",
+    "plum",
+    "color: plum"
+   ],
+   [
+    "bare_colour",
+    "orchid",
+    "color: orchid"
+   ],
+   [
+    "bare_colour",
+    "tan",
+    "color: tan"
+   ],
+   [
+    "bare_colour",
+    "coral",
+    "color: coral"
+   ],
+   [
+    "bare_colour",
+    "azure",
+    "color: azure"
+   ]
+  ]
+ },
+ "fallback_ok": {
+  "ok": true,
+  "tokens_used": [
+   "primary"
+  ],
+  "violations": []
+ },
+ "font_tokens_ok": {
+  "ok": true,
+  "tokens_used": [
+   "font-heading"
+  ],
+  "violations": []
+ },
+ "gradient_bare": {
+  "ok": false,
+  "tokens_used": [
+   "primary"
+  ],
+  "violations": [
+   [
+    "bare_colour",
+    "#fff",
+    "background: linear-gradient(90deg,#fff,              )"
+   ]
+  ]
+ },
+ "gradient_tokens_ok": {
+  "ok": true,
+  "tokens_used": [
+   "primary",
+   "surface"
+  ],
+  "violations": []
+ },
+ "media_query": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "#123456",
+    "color: #123456"
+   ]
+  ]
+ },
+ "named_in_word_ok": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "nested_fallback_ok": {
+  "ok": true,
+  "tokens_used": [
+   "body-text",
+   "heading"
+  ],
+  "violations": []
+ },
+ "nested_phantom_inner": {
+  "ok": false,
+  "tokens_used": [
+   "accent",
+   "heading"
+  ],
+  "violations": [
+   [
+    "phantom_token",
+    "--accent",
+    "nothing emits this token — use var(--primary) instead"
+   ]
+  ]
+ },
+ "neutral_box_shadow_ok": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "neutral_filter_ok": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "neutral_webkit_ok": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "own_declared_bare_value": {
+  "ok": false,
+  "tokens_used": [
+   "dir-accent"
+  ],
+  "violations": [
+   [
+    "bare_colour",
+    "#06c",
+    "--dir-accent: #06c"
+   ]
+  ]
+ },
+ "own_declared_ok": {
+  "ok": true,
+  "tokens_used": [
+   "dir-accent",
+   "primary"
+  ],
+  "violations": []
+ },
+ "phantom_retired": {
+  "ok": false,
+  "tokens_used": [
+   "muted"
+  ],
+  "violations": [
+   [
+    "phantom_token",
+    "--muted",
+    "nothing emits this token — use var(--subtle) instead"
+   ]
+  ]
+ },
+ "phantom_retired_accent": {
+  "ok": false,
+  "tokens_used": [
+   "accent"
+  ],
+  "violations": [
+   [
+    "phantom_token",
+    "--accent",
+    "nothing emits this token — use var(--primary) instead"
+   ]
+  ]
+ },
+ "phantom_unknown": {
+  "ok": false,
+  "tokens_used": [
+   "brand-primary"
+  ],
+  "violations": [
+   [
+    "phantom_token",
+    "--brand-primary",
+    "nothing emits this token, so the fallback renders on every tenant; use a token from EMITTED_TOKENS"
+   ]
+  ]
+ },
+ "rgb_around_var_flagged": {
+  "ok": false,
+  "tokens_used": [
+   "primary-rgb"
+  ],
+  "violations": [
+   [
+    "bare_colour",
+    "rgb",
+    "background: rgb(                  )"
+   ]
+  ]
+ },
+ "rgba_around_primary_rgb_flagged": {
+  "ok": false,
+  "tokens_used": [
+   "primary-rgb"
+  ],
+  "violations": [
+   [
+    "bare_colour",
+    "rgba",
+    "background: rgba(                  ,0.1)"
+   ]
+  ]
+ },
+ "several_in_one": {
+  "ok": false,
+  "tokens_used": [
+   "secondary"
+  ],
+  "violations": [
+   [
+    "phantom_token",
+    "--secondary",
+    "nothing emits this token — use var(--surface-elevated) instead"
+   ],
+   [
+    "bare_colour",
+    "#000",
+    "color: #000"
+   ],
+   [
+    "bare_colour",
+    "red",
+    "border: 1px solid red"
+   ]
+  ]
+ },
+ "status_tokens_ok": {
+  "ok": true,
+  "tokens_used": [
+   "danger",
+   "danger-fg"
+  ],
+  "violations": []
+ },
+ "transparent_currentcolor_inherit": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ },
+ "unbalanced_var": {
+  "ok": true,
+  "tokens_used": [
+   "heading"
+  ],
+  "violations": []
+ },
+ "uppercase_named": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "BLACK",
+    "color: BLACK"
+   ]
+  ]
+ },
+ "var_without_dashes": {
+  "ok": true,
+  "tokens_used": [],
+  "violations": []
+ }
+}

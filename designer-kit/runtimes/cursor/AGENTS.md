@@ -1024,6 +1024,13 @@ Tier 3 `impl.ts` files use only Node 18+ stdlib (`fetch`, `fs`, `path`) — zero
 
 ## Skills bundled with this kit
 
+### Designer studio (make sections, components, templates, palettes — see STUDIO.md)
+
+- [Make a Section or Component (Designer Studio, Workflow 1)](.cursor/rules/make-section.mdc) — Make ONE SpiderPublish section (hero, features, pricing, footer) or one smaller component as files in the template folder, seen in the real engine (spideriq dev), with the studio's preflight (READY or what to fix), a study of 1-3 competitors (competitor-web / competitor-app), one build at a time (factory-site-by-section), the shelf's own colour check, /__warnings, the picture grid (1280/820/390, light/dark, long words, fewest/most items) and the hand-in for the shelf.
+- [Make a Template (Designer Studio, Workflow 2)](.cursor/rules/make-template.mdc) — Make a whole SpiderPublish template: pages, the sections of each page in order, and the style of every visitor screen, in the template folder with the dev server (template mode at /__template when the dev server has it).
+- [Make a Starter Site for a Startup (Designer Studio, Workflow 3)](.cursor/rules/make-starter.mdc) — Make a finished niche website a startup's customers begin from, in the STARTER folder (spideriq site new / site pull, preview with spideriq site preview, never the dev server): pick the closest starter, a palette, the startup's own words, at most 3 special sections, spideriq site check, the person publishes, then spideriq site submit-starter.
+- [Make a Colour Palette (Designer Studio, Workflow 4)](.cursor/rules/make-palette.mdc) — Make a palette: six colours (--primary, --surface, --surface-elevated, --subtle, --heading, --body-text) in a light and a dark version, with every text pair checked for contrast, looked at on home, sign-in and one feature page with the dev server's look bar, then kept on a site with spideriq templates apply-palette --dry-run or handed in as a new named palette.
+
 ### Recipes (multi-step workflows)
 
 - [Build a Scroll-Linked Hero from a Video](.cursor/rules/scroll-sequence.mdc) — Build a cinematic scroll-scrubbed hero from a video file using ffmpeg frame extraction and the sys-scroll-sequence component.
@@ -1043,6 +1050,7 @@ Tier 3 `impl.ts` files use only Node 18+ stdlib (`fetch`, `fs`, `path`) — zero
 - [Build a Dynamic Component — Live, Server-Filtered Collections](.cursor/rules/build-a-dynamic-component.mdc) — Build a kind='dynamic' component that binds a live CMS collection (posts / authors / categories / tags / changelog) with server-side filtering, then place it on a page and deploy.
 - [Members-Gated Page — Site Members + per-page access](.cursor/rules/members-gated-page.mdc) — Put a page behind a members login wall (Site Members — the site's OWN members, not the SpiderIQ dashboard).
 - [Tripwire + OTO Commerce Funnel](.cursor/rules/tripwire-oto.mdc) — Build a commerce funnel that sells a product — a tripwire checkout, a one-time-offer (OTO) upsell, then thank-you — taking real Stripe payments and landing a canonical order.
+- [Website Folder — your agent builds the site, the person publishes](.cursor/rules/website-folder.mdc) — Build or change a whole website as a folder of plain files (site.
 
 ### Core MCP-namespace skills
 
