@@ -152,7 +152,7 @@ LABELS
       echo "PASS template $j (untouched, from ${f#$STUDIO_ROOT/}) is refused on P5 (every hint line) and P6"; ok=$((ok + 1))
     else
       echo "FAIL template $j (untouched) not refused as it should be${missed:+ (hint lines that pass P5:${missed#,})}"
-      printf '%s\n' "$out" | grep '^FAIL P[56]\|^PASS P[56]' | sed 's/^/       /'; bad=$((bad + 1))
+      printf '%s\n' "$out" | grep -E '^(FAIL|PASS) P[56]' | sed 's/^/       /'; bad=$((bad + 1))
     fi
   done
 
@@ -370,7 +370,7 @@ check_brief "$brief" "$job" "$site"
 if [ -z "$name" ]; then
   fail "P7 no name to check (the brief's 'Name:')"
 elif [ "$job" = "palette" ] || [ "$job" = "starter" ]; then
-  if [ "$job" = "palette" ] && have spideriq && (cd "$STUDIO_ROOT" && spideriq templates palettes 2>/dev/null) | grep -qi "\"$name\"\|^ *$name\b"; then
+  if [ "$job" = "palette" ] && have spideriq && (cd "$STUDIO_ROOT" && spideriq templates palettes 2>/dev/null) | grep -Eqi "\"name\": *\"$name\""; then
     fail "P7 a palette called '$name' exists already. Pick another name."
   elif [ "$job" = "starter" ] && have spideriq && (cd "$STUDIO_ROOT" && spideriq site starters 2>/dev/null) | grep -q "\"$name\""; then
     fail "P7 a starter called '$name' exists already. Pick another name."
