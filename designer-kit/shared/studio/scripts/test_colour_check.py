@@ -68,6 +68,8 @@ CASES: dict[str, str] = {
     "empty": "",
     "uppercase_named": ".a{color:BLACK}",
     "font_tokens_ok": ".a{font-family:var(--font-heading,serif)}",
+    # one declaration per colour word the shelf knows: a word dropped from the kit's list shows here
+    "every_named_colour": ".n0{color:black}.n1{color:white}.n2{color:red}.n3{color:green}.n4{color:blue}.n5{color:yellow}.n6{color:orange}.n7{color:purple}.n8{color:pink}.n9{color:brown}.n10{color:gray}.n11{color:grey}.n12{color:cyan}.n13{color:magenta}.n14{color:lime}.n15{color:navy}.n16{color:teal}.n17{color:olive}.n18{color:maroon}.n19{color:silver}.n20{color:gold}.n21{color:beige}.n22{color:ivory}.n23{color:crimson}.n24{color:indigo}.n25{color:violet}.n26{color:salmon}.n27{color:khaki}.n28{color:plum}.n29{color:orchid}.n30{color:tan}.n31{color:coral}.n32{color:azure}",
 }
 
 

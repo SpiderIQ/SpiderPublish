@@ -129,6 +129,177 @@
   "tokens_used": [],
   "violations": []
  },
+ "every_named_colour": {
+  "ok": false,
+  "tokens_used": [],
+  "violations": [
+   [
+    "bare_colour",
+    "black",
+    "color: black"
+   ],
+   [
+    "bare_colour",
+    "white",
+    "color: white"
+   ],
+   [
+    "bare_colour",
+    "red",
+    "color: red"
+   ],
+   [
+    "bare_colour",
+    "green",
+    "color: green"
+   ],
+   [
+    "bare_colour",
+    "blue",
+    "color: blue"
+   ],
+   [
+    "bare_colour",
+    "yellow",
+    "color: yellow"
+   ],
+   [
+    "bare_colour",
+    "orange",
+    "color: orange"
+   ],
+   [
+    "bare_colour",
+    "purple",
+    "color: purple"
+   ],
+   [
+    "bare_colour",
+    "pink",
+    "color: pink"
+   ],
+   [
+    "bare_colour",
+    "brown",
+    "color: brown"
+   ],
+   [
+    "bare_colour",
+    "gray",
+    "color: gray"
+   ],
+   [
+    "bare_colour",
+    "grey",
+    "color: grey"
+   ],
+   [
+    "bare_colour",
+    "cyan",
+    "color: cyan"
+   ],
+   [
+    "bare_colour",
+    "magenta",
+    "color: magenta"
+   ],
+   [
+    "bare_colour",
+    "lime",
+    "color: lime"
+   ],
+   [
+    "bare_colour",
+    "navy",
+    "color: navy"
+   ],
+   [
+    "bare_colour",
+    "teal",
+    "color: teal"
+   ],
+   [
+    "bare_colour",
+    "olive",
+    "color: olive"
+   ],
+   [
+    "bare_colour",
+    "maroon",
+    "color: maroon"
+   ],
+   [
+    "bare_colour",
+    "silver",
+    "color: silver"
+   ],
+   [
+    "bare_colour",
+    "gold",
+    "color: gold"
+   ],
+   [
+    "bare_colour",
+    "beige",
+    "color: beige"
+   ],
+   [
+    "bare_colour",
+    "ivory",
+    "color: ivory"
+   ],
+   [
+    "bare_colour",
+    "crimson",
+    "color: crimson"
+   ],
+   [
+    "bare_colour",
+    "indigo",
+    "color: indigo"
+   ],
+   [
+    "bare_colour",
+    "violet",
+    "color: violet"
+   ],
+   [
+    "bare_colour",
+    "salmon",
+    "color: salmon"
+   ],
+   [
+    "bare_colour",
+    "khaki",
+    "color: khaki"
+   ],
+   [
+    "bare_colour",
+    "plum",
+    "color: plum"
+   ],
+   [
+    "bare_colour",
+    "orchid",
+    "color: orchid"
+   ],
+   [
+    "bare_colour",
+    "tan",
+    "color: tan"
+   ],
+   [
+    "bare_colour",
+    "coral",
+    "color: coral"
+   ],
+   [
+    "bare_colour",
+    "azure",
+    "color: azure"
+   ]
+  ]
+ },
  "fallback_ok": {
   "ok": true,
   "tokens_used": [

@@ -120,12 +120,22 @@ for s in $STUDIO_SKILLS; do
      && [ -f "$dir/$s/SKILL.md" ]; then
     rm -f "$STUDIO_ROOT/.studio-skill.log"
     pass "S5 installed $s for $runtime ($dir/$s)"
+  elif grep -qiE '401|sign in' "$STUDIO_ROOT/.studio-skill.log" 2>/dev/null; then
+    rm -f "$STUDIO_ROOT/.studio-skill.log"
+    fail "S5 $STUDIO_SKILL_VENDOR/$s needs an OPVS sign-in to download (the skills live on the OPVS marketplace)."
+    need_opvs=1
   else
     fail "S5 could not install $STUDIO_SKILL_VENDOR/$s."
     tail -n 3 "$STUDIO_ROOT/.studio-skill.log" 2>/dev/null | sed 's/^/       /'
+    rm -f "$STUDIO_ROOT/.studio-skill.log"
     info "Run: opvs-skills install $STUDIO_SKILL_VENDOR/$s --runtime $runtime --dest ."
   fi
 done
+if [ "${need_opvs:-0}" -eq 1 ]; then
+  info "Sign in to OPVS once, then run this script again:"
+  have opvs || info "  npm install -g @opvs-ai/cli"
+  info "  opvs auth request --email <the email that approves your OPVS sign-in>   (approve the email)"
+fi
 case "$runtime" in
   antigravity) info "Antigravity and Codex both read $dir: one install serves both." ;;
 esac
