@@ -24,6 +24,8 @@ import os
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # never leave __pycache__ in the kit (runtimes/ is compared byte for byte)
+
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "colour_fixtures.json"
 
@@ -89,11 +91,12 @@ def _answer(mod, css: str, slug: str) -> dict:
 
 
 def _kit_component_css() -> dict[str, str]:
-    """Every css string in this kit's shared/components/*.json."""
-    root = HERE.parents[1] / "components"
+    """Every css string in this kit's components/*.json (shared/components, or a runtime's components)."""
     out: dict[str, str] = {}
-    if not root.is_dir():
+    roots = [p / "components" for p in (HERE.parent, HERE.parents[1]) if (p / "components").is_dir()]
+    if not roots:
         return out
+    root = roots[0]
 
     def walk(o, path: str, fname: str) -> None:
         if isinstance(o, dict):

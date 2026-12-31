@@ -43,6 +43,14 @@ Continue with the same auth + bind steps as above, then two Antigravity-specific
 
 Restart Antigravity so it picks up the new KIs and MCP config, then run the MCP tool `get_auth_status` with `{"topic": "tenancy"}` — it must report your workspace with `resolved_via: "environment"`.
 
+## If you are OpenAI Codex
+
+```bash
+npx degit SpiderIQ/SpiderPublish/designer-kit/runtimes/codex .
+```
+
+Codex reads `AGENTS.md` from the project root and the skills under `.agents/skills/<name>/SKILL.md`. `AGENTS.md` is short on purpose (Codex reads at most 32 KiB of it); the full tool catalog is `CATALOG.md`. Continue with the same auth + bind steps as above. To make sections, components, templates or palettes, read `STUDIO.md` and run `bash scripts/studio-setup.sh`.
+
 ## If you are Cursor
 
 ```bash
@@ -87,7 +95,8 @@ If `whoami` reports "not authenticated" or "no workspace bound," loop back throu
 Every runtime sees a different shape:
 
 - Claude Code reads `.claude/skills/<id>/SKILL.md` with YAML frontmatter
-- Antigravity reads `~/.gemini/antigravity/knowledge/<NN>-spideriq-<id>/{metadata.json, artifacts/}`
+- Antigravity reads `~/.gemini/antigravity/knowledge/<NN>-spideriq-<id>/{metadata.json, artifacts/}`, and `.agents/skills/<id>/SKILL.md` in the folder you open
+- Codex reads `AGENTS.md` and `.agents/skills/<id>/SKILL.md`
 - Cursor reads `.cursor/rules/<id>.mdc` with description-matched auto-loading
 - Claude Desktop reads nothing automatically — manual paste only
 

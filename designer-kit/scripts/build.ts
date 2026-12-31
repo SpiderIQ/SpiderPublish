@@ -3,7 +3,7 @@
  * SpiderPublish Starter Kit build pipeline.
  *
  * Reads canonical content from ./shared and ./manifest.json, emits per-runtime
- * trees under ./runtimes/{claude-code,antigravity,cursor,claude-desktop}.
+ * trees under ./runtimes/{claude-code,antigravity,cursor,claude-desktop,codex}.
  *
  * Run with: npm run build
  *
@@ -22,18 +22,21 @@ const runtimesDir = path.join(root, "runtimes");
 // ── Schemas ─────────────────────────────────────────────────────────────────
 
 const RuntimeSchema = z.object({
-  id: z.enum(["claude-code", "antigravity", "cursor", "claude-desktop"]),
+  id: z.enum(["claude-code", "antigravity", "cursor", "claude-desktop", "codex"]),
   label: z.string(),
   root: z.string(),
   supports: z.array(z.string()),
   main_doc: z.string(),
   skill_path: z.string().nullable(),
-  skill_format: z.enum(["claude-skill", "antigravity-ki", "cursor-rule"]).nullable(),
+  skill_format: z.enum(["claude-skill", "antigravity-ki", "cursor-rule", "agents-skill"]).nullable(),
+  // A runtime that reads a second layout too. Antigravity reads `.agents/skills/` (its documented
+  // skill folder, the same one Codex reads) besides the older Knowledge Items.
+  extra_skill_formats: z.array(z.enum(["agents-skill"])).optional(),
 });
 
 const SkillSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  kind: z.enum(["recipe", "core", "guide"]),
+  kind: z.enum(["recipe", "core", "guide", "studio"]),
   ki_index: z.number().int().positive(),
   title: z.string().min(1),
   summary: z.string().min(40),
@@ -48,7 +51,7 @@ const ManifestSchema = z.object({
   // against a fresh build, so any wall-clock value makes the gate unpassable.
   // Bump it in the same commit that changes shared/.
   updated_at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
-  runtimes: z.array(RuntimeSchema).length(4),
+  runtimes: z.array(RuntimeSchema).length(5),
   skills: z.array(SkillSchema).min(1),
 });
 
@@ -59,10 +62,11 @@ type Runtime = z.infer<typeof RuntimeSchema>;
 
 const log = (msg: string) => process.stdout.write(`${msg}\n`);
 
-const skillSourceDir = (s: Skill): string => {
-  const sub = s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core-skills" : "guides";
-  return path.join(shared, sub, s.id);
-};
+// shared/ folder per kind. "studio" = the designer studio (shared/studio/<id>/SKILL.md).
+const sharedSub = (s: Skill): string =>
+  s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core-skills" : s.kind === "studio" ? "studio" : "guides";
+
+const skillSourceDir = (s: Skill): string => path.join(shared, sharedSub(s), s.id);
 
 const readMaybe = (p: string): string | null =>
   fs.existsSync(p) ? fs.readFileSync(p, "utf8") : null;
@@ -112,8 +116,11 @@ const skillBody = (s: Skill): string => {
 
 // ── Per-runtime emitters ────────────────────────────────────────────────────
 
+const claudeSub = (s: Skill): string =>
+  s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core" : s.kind === "studio" ? "studio" : "guides";
+
 const emitClaudeSkill = (rt: Runtime, s: Skill): void => {
-  const subdir = s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core" : "guides";
+  const subdir = claudeSub(s);
   const dest = path.join(runtimesDir, rt.id.replace("claude-code", "claude-code"), ".claude", "skills", subdir, s.id, "SKILL.md");
   const frontmatter = [
     "---",
@@ -141,7 +148,7 @@ const emitAntigravityKi = (rt: Runtime, s: Skill, updatedAt: string): void => {
     createdAt: "2026-05-08T00:00:00Z",
     updatedAt,
     references: [
-      `shared/${s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core-skills" : "guides"}/${s.id}/`,
+      `shared/${sharedSub(s)}/${s.id}/`,
     ],
   };
   writeFile(path.join(kiDir, "metadata.json"), JSON.stringify(meta, null, 2) + "\n");
@@ -168,6 +175,25 @@ const emitCursorRule = (rt: Runtime, s: Skill): void => {
   writeFile(dest, frontmatter + skillBody(s));
 };
 
+// `.agents/skills/<id>/SKILL.md` — the folder Codex reads (learn.chatgpt.com/docs/build-skills) and
+// Antigravity reads (antigravity.google/docs/skills). Both need `name` and `description` frontmatter.
+const emitAgentsSkill = (rt: Runtime, s: Skill): void => {
+  const dest = path.join(runtimesDir, rt.id, ".agents", "skills", s.id, "SKILL.md");
+  const frontmatter = [
+    "---",
+    `name: ${s.id}`,
+    `description: ${JSON.stringify(s.summary)}`,
+    "---",
+    "",
+  ].join("\n");
+  writeFile(dest, frontmatter + skillBody(s));
+  const src = skillSourceDir(s);
+  for (const aux of ["schema.yaml", "impl.ts", "shell.md"]) {
+    const from = path.join(src, aux);
+    if (fs.existsSync(from)) copyFile(from, path.join(path.dirname(dest), aux));
+  }
+};
+
 // ── Top-level doc emission ──────────────────────────────────────────────────
 
 const buildClaudeMainDoc = (manifest: z.infer<typeof ManifestSchema>): string => {
@@ -191,6 +217,10 @@ const buildAntigravityMainDoc = (manifest: z.infer<typeof ManifestSchema>): stri
 
 This kit ships **${manifest.skills.length} pre-built Knowledge Items** under [knowledge-items/](./knowledge-items/) covering capability discovery, page creation, marketplace search, deploy, personalized landing, booking, scroll-sequence, GEO readability, MCP package picking, CLI reference, and IDE extension setup. Install with \`bash install-knowledge-items.sh\`.
 
+The same ${manifest.skills.length} skills are also in [.agents/skills/](./.agents/skills/), the folder Antigravity's own docs name for workspace skills (antigravity.google/docs/skills); it loads them from the folder you open, with no install step.
+
+**Making sections, components, templates or palettes?** Read [STUDIO.md](./STUDIO.md): the designer studio, with its setup, preflight and check scripts under [scripts/](./scripts/).
+
 `;
   const catalog = readMaybe(path.join(shared, "content", "agents-catalog.md")) ?? "";
   const skillIndex = renderSkillIndex(manifest.skills, "antigravity");
@@ -208,6 +238,28 @@ Cursor reads this file plus per-skill rules under \`.cursor/rules/*.mdc\`. Each 
   const catalog = readMaybe(path.join(shared, "content", "agents-catalog.md")) ?? "";
   const skillIndex = renderSkillIndex(manifest.skills, "cursor");
   return [intro, catalog.trim(), "\n\n---\n\n", skillIndex].join("");
+};
+
+// Codex reads AGENTS.md on every turn and stops at 32 KiB by default (project_doc_max_bytes), so
+// this file stays short: the full tool catalog is CATALOG.md, read when needed.
+const buildCodexMainDoc = (manifest: z.infer<typeof ManifestSchema>): string => {
+  const intro = `# SpiderPublish — Codex AGENTS.md
+
+> **Built from canonical sources in [shared/](../../shared/).** Edit shared content there, run \`npm run build\` to regenerate.
+
+Codex reads this file and the skills under [.agents/skills/](./.agents/skills/) (each \`.agents/skills/<name>/SKILL.md\`, loaded by name or when the task matches its description). Antigravity reads the same two, so this folder works for both.
+
+**Making sections, components, templates or palettes?** Read [STUDIO.md](./STUDIO.md) first: the designer studio. Set up once with \`bash scripts/studio-setup.sh\`; start every session with \`bash scripts/studio-preflight.sh\`; check every part with \`bash scripts/studio-check.sh\`.
+
+**Driving SpiderPublish:** the full tool catalog, with the payload of every tool, is [CATALOG.md](./CATALOG.md). Read it before you change a site's content. The safety rules in short:
+
+- Every write is two steps: a \`dry_run\` first, then the \`confirm_token\` it gives. Never pass \`--yes\`, \`-y\` or \`--force\` to a \`spideriq\` command.
+- Never print, save or paste a key. A leftover \`SPIDERIQ_TOKEN\` in the shell wins over the saved sign-in: \`unset SPIDERIQ_TOKEN SPIDERIQ_WORKSPACE\`.
+- Bind the folder to one workspace (\`spideriq use <cli_id>\` writes \`spideriq.json\`). Only a person publishes.
+
+`;
+  const skillIndex = renderSkillIndex(manifest.skills, "codex");
+  return [intro, skillIndex].join("");
 };
 
 const buildClaudeDesktopReadme = (manifest: z.infer<typeof ManifestSchema>): string => {
@@ -257,6 +309,10 @@ For task-specific recipes, paste the relevant skill body from [shared/recipes/](
 
 ${manifest.skills.filter(s => s.kind === "recipe").map(s => `- **${s.title}** — \`shared/recipes/${s.id}/SKILL.md\``).join("\n")}
 
+Making sections, components, templates or palettes: [STUDIO.md](./STUDIO.md), the designer studio, and its skills:
+
+${manifest.skills.filter(s => s.kind === "studio").map(s => `- **${s.title}** — \`shared/studio/${s.id}/SKILL.md\``).join("\n")}
+
 ## 4. Optional: build via the CLI
 
 If you prefer terminal-only, [@spideriq/cli](../../shared/guides/cli-quick-reference/) has the same primitives as MCP without an IDE:
@@ -269,12 +325,14 @@ npx @spideriq/cli content publish-page --page-id abc-123 --dry-run
 };
 
 const renderSkillIndex = (skills: Skill[], runtimeId: string): string => {
-  const groups: Record<string, Skill[]> = { recipe: [], core: [], guide: [] };
+  const groups: Record<string, Skill[]> = { studio: [], recipe: [], core: [], guide: [] };
   for (const s of skills) groups[s.kind].push(s);
   const skillPath = (s: Skill) => {
     if (runtimeId === "claude-code") {
-      const sub = s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core" : "guides";
-      return `.claude/skills/${sub}/${s.id}/SKILL.md`;
+      return `.claude/skills/${claudeSub(s)}/${s.id}/SKILL.md`;
+    }
+    if (runtimeId === "codex") {
+      return `.agents/skills/${s.id}/SKILL.md`;
     }
     if (runtimeId === "antigravity") {
       return `knowledge-items/${String(s.ki_index).padStart(2, "0")}-spideriq-${s.id}/`;
@@ -282,7 +340,7 @@ const renderSkillIndex = (skills: Skill[], runtimeId: string): string => {
     if (runtimeId === "cursor") {
       return `.cursor/rules/${s.id}.mdc`;
     }
-    return `shared/${s.kind === "recipe" ? "recipes" : s.kind === "core" ? "core-skills" : "guides"}/${s.id}/`;
+    return `shared/${sharedSub(s)}/${s.id}/`;
   };
   const renderGroup = (label: string, items: Skill[]) =>
     items.length === 0
@@ -296,6 +354,7 @@ const renderSkillIndex = (skills: Skill[], runtimeId: string): string => {
   return [
     "## Skills bundled with this kit",
     "",
+    renderGroup("Designer studio (make sections, components, templates, palettes — see STUDIO.md)", groups.studio),
     renderGroup("Recipes (multi-step workflows)", groups.recipe),
     renderGroup("Core MCP-namespace skills", groups.core),
     renderGroup("Guides (onboarding + decision aids)", groups.guide),
@@ -322,6 +381,25 @@ const copySharedAssets = (rt: Runtime): void => {
   };
   for (const [src, out] of Object.entries(docMap)) {
     copyFile(path.join(shared, "content", src), path.join(dest, out));
+  }
+  copyStudio(dest);
+};
+
+// The designer studio: its map, its settings template, a briefs folder and its scripts, in every runtime.
+const copyStudio = (dest: string): void => {
+  const studio = path.join(shared, "studio");
+  copyFile(path.join(studio, "README.md"), path.join(dest, "STUDIO.md"));
+  copyFile(path.join(studio, "env.example"), path.join(dest, ".env.example"));
+  copyFile(path.join(studio, "briefs", "README.md"), path.join(dest, "briefs", "README.md"));
+  const scripts = path.join(studio, "scripts");
+  if (!fs.existsSync(scripts)) return;
+  for (const f of fs.readdirSync(scripts).sort()) {
+    const from = path.join(scripts, f);
+    if (!fs.statSync(from).isFile() || f.startsWith(".") || f.endsWith(".pyc")) continue;
+    const to = path.join(dest, "scripts", f);
+    copyFile(from, to);
+    // studio-lib.sh is sourced and the fixtures are data; everything else runs.
+    fs.chmodSync(to, f.endsWith(".json") || f === "studio-lib.sh" ? 0o644 : 0o755);
   }
 };
 
@@ -392,6 +470,7 @@ const main = (): void => {
     if (rt.id === "claude-code") mainDoc = buildClaudeMainDoc(manifest);
     else if (rt.id === "antigravity") mainDoc = buildAntigravityMainDoc(manifest);
     else if (rt.id === "cursor") mainDoc = buildCursorMainDoc(manifest);
+    else if (rt.id === "codex") mainDoc = buildCodexMainDoc(manifest);
     else mainDoc = buildClaudeDesktopReadme(manifest);
     writeFile(path.join(runtimesDir, rt.id, rt.main_doc), mainDoc);
 
@@ -406,8 +485,21 @@ const main = (): void => {
       for (const s of manifest.skills) emitCursorRule(rt, s);
       writeCursorRulesIndex();
       log(`  ✓ ${manifest.skills.length} cursor rules + _index.mdc`);
+    } else if (rt.skill_format === "agents-skill") {
+      for (const s of manifest.skills) emitAgentsSkill(rt, s);
+      log(`  ✓ ${manifest.skills.length} skills as .agents/skills/`);
     } else {
       log(`  ✓ ${rt.main_doc} (skills referenced inline; no skill files emitted)`);
+    }
+    for (const extra of rt.extra_skill_formats ?? []) {
+      if (extra === "agents-skill") {
+        for (const s of manifest.skills) emitAgentsSkill(rt, s);
+        log(`  ✓ ${manifest.skills.length} skills also as .agents/skills/`);
+      }
+    }
+    if (rt.id === "codex") {
+      copyFile(path.join(shared, "content", "agents-catalog.md"), path.join(runtimesDir, rt.id, "CATALOG.md"));
+      log(`  ✓ CATALOG.md (the tool catalog, kept out of AGENTS.md)`);
     }
   }
 

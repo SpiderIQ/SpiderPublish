@@ -59,6 +59,14 @@ For task-specific recipes, paste the relevant skill body from [shared/recipes/](
 - **Build a Dynamic Component — Live, Server-Filtered Collections** — `shared/recipes/build-a-dynamic-component/SKILL.md`
 - **Members-Gated Page — Site Members + per-page access** — `shared/recipes/members-gated-page/SKILL.md`
 - **Tripwire + OTO Commerce Funnel** — `shared/recipes/tripwire-oto/SKILL.md`
+- **Website Folder — your agent builds the site, the person publishes** — `shared/recipes/website-folder/SKILL.md`
+
+Making sections, components, templates or palettes: [STUDIO.md](./STUDIO.md), the designer studio, and its skills:
+
+- **Make a Section or Component (Designer Studio, Workflow 1)** — `shared/studio/make-section/SKILL.md`
+- **Make a Template (Designer Studio, Workflow 2)** — `shared/studio/make-template/SKILL.md`
+- **Make a Starter Site for a Startup (Designer Studio, Workflow 3)** — `shared/studio/make-starter/SKILL.md`
+- **Make a Colour Palette (Designer Studio, Workflow 4)** — `shared/studio/make-palette/SKILL.md`
 
 ## 4. Optional: build via the CLI
 
