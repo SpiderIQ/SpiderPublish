@@ -16,21 +16,21 @@ It must print `READY`. One FAIL means stop and fix it: no design work starts.
 
 ## The brief
 
-Copy this into `briefs/<name>.md` and fill in every line. No line says "later".
+Copy this into `briefs/<name>.md` and replace every `<…>` with your own words: the preflight refuses a line that still holds one, or says "later". Each shelf line is `<slug> — <why it does not fit>`, in at least three words.
 
 ```
 Making:        section
-Name:          pricing-three-cards
-Job:           what the visitor should understand or do here, in one sentence
-For whom:      the visitor, and the kind of business
-Learn from:    1 to 3 competitor pages (address + which section)
-Take:          what works there (order, spacing, how it explains)
-Avoid:         what does not
-Must hold:     the fields: title, text, button, picture, number of items
-Test site:     the site's domain
-Shelf 1:       <closest slug on the shelf> — why it does not fit
-Shelf 2:       <next> — why it does not fit
-Shelf 3:       <next> — why it does not fit
+Name:          <slug, e.g. pricing-three-cards>
+Job:           <what the visitor should understand or do here, in one sentence>
+For whom:      <the visitor, and the kind of business>
+Learn from:    <1 to 3 competitor pages (address + which section)>
+Take:          <what works there (order, spacing, how it explains)>
+Avoid:         <what does not>
+Must hold:     <the fields: title, text, button, picture, number of items>
+Test site:     <the site's domain>
+Shelf 1:       <closest slug on the shelf> — <why it does not fit>
+Shelf 2:       <next> — <why it does not fit>
+Shelf 3:       <next> — <why it does not fit>
 ```
 
 (`Making: component` for a smaller part.) Find the shelf lines with `spideriq marketplace search <words> -t component`.

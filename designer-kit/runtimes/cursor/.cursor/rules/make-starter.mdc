@@ -22,20 +22,22 @@ The sign-in needs `site:build` and `site:publish` too (STUDIO.md § Set up, S6).
 
 ## The brief
 
+Copy this into `briefs/<name>.md` and replace every `<…>` with your own words: the preflight refuses a line that still holds one, or says "later". Each shelf line is `<slug> — <why it does not fit>`, in at least three words.
+
 ```
 Making:        starter
-Name:          dog-groomer-calm
-Job:           what the startup's customer must manage with this site, in one sentence
-For whom:      the startup, its customers' kind of business, and their visitors
-Niche:         the niche, e.g. dog groomers
-Startup:       the startup's vendor slug
-From:          the starter or template it begins from (spideriq site starters)
-Palette:       a ready palette, or "new from <brand colour>" (make-palette)
-Learn from:    1 to 3 sites in the niche (address + which pages)
-Test site:     the starter folder's name
-Shelf 1:       <closest starter> — why it does not fit
-Shelf 2:       <next> — why it does not fit
-Shelf 3:       <next> — why it does not fit
+Name:          <slug, e.g. dog-groomer-calm>
+Job:           <what the startup's customer must manage with this site, in one sentence>
+For whom:      <the startup, its customers' kind of business, and their visitors>
+Niche:         <the niche, e.g. dog groomers>
+Startup:       <the startup's vendor slug>
+From:          <the starter or template it begins from (spideriq site starters)>
+Palette:       <a ready palette, or "new from" and a brand colour (make-palette)>
+Learn from:    <1 to 3 sites in the niche (address + which pages)>
+Test site:     <the starter folder's name>
+Shelf 1:       <closest starter> — <why it does not fit>
+Shelf 2:       <next> — <why it does not fit>
+Shelf 3:       <next> — <why it does not fit>
 ```
 
 ## The steps

@@ -23,8 +23,9 @@ Usage:
 
 Exit 0 = clean, 1 = violations, 2 = cannot check (no CSS found, unreadable).
 
-Keep in lockstep with the shelf: tests/test_colour_check.py runs this copy and
-the shelf's module on the same inputs when SHELF_CONTRACT points at it.
+Keep in lockstep with the shelf: test_colour_check.py, in the same scripts/
+folder as this file, runs this copy and the shelf's module on the same inputs
+when SHELF_CONTRACT points at it.
 """
 
 from __future__ import annotations

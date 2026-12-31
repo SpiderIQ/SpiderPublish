@@ -16,19 +16,21 @@ It must print `READY`. It also says whether your dev server has **template mode*
 
 ## The brief
 
+Copy this into `briefs/<name>.md` and replace every `<…>` with your own words: the preflight refuses a line that still holds one, or says "later". Each shelf line is `<slug> — <why it does not fit>`, in at least three words.
+
 ```
 Making:        template
-Name:          clinic-calm
-Job:           what a visitor of this kind of site must manage to do, in one sentence
-For whom:      the visitor, and the kind of business
-Learn from:    1 to 3 competitor sites (address + which pages)
-Take:          what works there (structure, order, how it explains)
-Avoid:         what does not
-Pages:         home, about, services, contact, blog, sign-in, … (every page it styles)
-Test site:     the design site's domain
-Shelf 1:       <closest template on the shelf> — why it does not fit
-Shelf 2:       <next> — why it does not fit
-Shelf 3:       <next> — why it does not fit
+Name:          <slug, e.g. clinic-calm>
+Job:           <what a visitor of this kind of site must manage to do, in one sentence>
+For whom:      <the visitor, and the kind of business>
+Learn from:    <1 to 3 competitor sites (address + which pages)>
+Take:          <what works there (structure, order, how it explains)>
+Avoid:         <what does not>
+Pages:         <every page it styles, e.g. home, about, services, contact, blog, sign-in>
+Test site:     <the design site's domain>
+Shelf 1:       <closest template on the shelf> — <why it does not fit>
+Shelf 2:       <next> — <why it does not fit>
+Shelf 3:       <next> — <why it does not fit>
 ```
 
 Find the shelf lines with `spideriq marketplace search <words> -t site_template`.

@@ -23,7 +23,9 @@ STUDIO_ENV_NAMES="SPIDERIQ_DESIGN_WORKSPACE SPIDERIQ_TEST_SITE SPIDERIQ_EMAIL ST
 studio_load_env() {
   local f="$STUDIO_ROOT/.env" line name value
   [ -f "$f" ] || return 0
-  if grep -Eq '(ck_|spq_|pat_|sk-|_authToken|_password|TOKEN=|KEY=)' "$f"; then
+  # Key prefixes count only at the start of a value (or a bare line), so a domain such as
+  # desk-demo.example.com or task-board.example.com is not taken for a key. Names are checked anywhere.
+  if grep -Eq '(^|=)[[:space:]]*["'"'"']?(ck_|spq_|pat_|sk-)' "$f" || grep -Eq '(_authToken|_password|TOKEN=|KEY=)' "$f"; then
     printf 'FAIL .env holds something that looks like a key. Remove it: the studio never stores a key.\n'
     exit 1
   fi

@@ -27,14 +27,16 @@ bash scripts/studio-preflight.sh --job palette --site <test site> --brief briefs
 
 ## The brief
 
+Copy this into `briefs/<name>.md` and replace every `<…>` with your own words: the preflight refuses a line that still holds one, or says "later". Each shelf line is `<slug> — <why it does not fit>`, in at least three words.
+
 ```
 Making:        palette
-Name:          harbour
-Job:           the feeling the colours should give, in one sentence
-For whom:      the kind of business
-Main colour:   one colour to start from, e.g. #1f6f8b
-Test site:     the site's domain
-Shelf 1:       <the closest ready palette: spideriq templates palettes> — why it does not fit
+Name:          <slug, e.g. harbour>
+Job:           <the feeling the colours should give, in one sentence>
+For whom:      <the kind of business>
+Main colour:   <one colour to start from, e.g. #1f6f8b>
+Test site:     <the site's domain>
+Shelf 1:       <the closest ready palette: spideriq templates palettes> — <why it does not fit>
 ```
 
 ## The steps

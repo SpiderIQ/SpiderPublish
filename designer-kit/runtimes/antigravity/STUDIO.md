@@ -116,12 +116,14 @@ It prints `READY`, or the lines to fix:
 | P2 | Login | `SPIDERIQ_TOKEN` is not set, and the CLI here is signed in to the workspace you design in |
 | P3 | Right folder | The folder matches the job (two folders table). The dev server serves the site you named and no other: `spideriq dev --site <domain>`, never bare |
 | P4 | Skills | `competitor-web`, `competitor-app` and `factory-site-by-section` are installed |
-| P5 | Brief | Every line of the brief is filled in. No line says "later" |
-| P6 | Shelf | The shelf was searched. The closest 3 parts are listed, each with why it does not fit |
+| P5 | Brief | Every line of the brief is filled in: no `<…>` hint is left in it, and no line says "later" |
+| P6 | Shelf | The shelf was searched. The closest 3 parts are listed as `<slug> — <why it does not fit>`, each reason at least three words |
 | P7 | No clash | The new name is not used yet. Nobody else is making the same part (ask SpiderIQ) |
 | P8 | Docs read | The folder's `AGENTS.md` and its six pages under `.spideriq/docs/` were read (also at `/__docs`) |
 
 One failed line means stop and fix it. No design work starts.
+
+`bash scripts/studio-preflight.sh --self-test` proves P5 and P6 themselves: every brief template as the skills print it must be refused, and a filled-in brief per job must pass. It needs no CLI and no sign-in.
 
 ## Check: before you show a part, and before you hand it in
 
