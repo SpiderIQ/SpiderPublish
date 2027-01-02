@@ -5,8 +5,9 @@
 #
 # It does the safe steps itself and prints the rest (the two sign-ins need you):
 #   S1  Node 18 or newer
-#   S2  the @spideriq package registry, and your sign-in to it (npm login)
-#   S3  @spideriq/cli and @spideriq/dev-server at the registry's latest version
+#   S2  the @spideriq package registry (no sign-in to it: your SpiderIQ key is enough)
+#   S3  @spideriq/cli at the registry's latest, then the dev server with your SpiderIQ key
+#       (spideriq dev install: the key needs the dev:server scope)
 #   S4  the skill installer (@opvs-ai/skills) at its latest version
 #   S5  the three design skills: competitor-web, competitor-app, factory-site-by-section
 #   S6  your SpiderIQ sign-in, to the workspace you design in
@@ -34,7 +35,7 @@ if [ "$node_major" -lt 18 ]; then
 fi
 pass "S1 Node $(node --version)"
 
-# ── S2 registry + npm login ─────────────────────────────────────────────
+# ── S2 the registry ─────────────────────────────────────────────────────
 reg="$(npm config get @spideriq:registry 2>/dev/null)"
 case "$reg" in
   "$STUDIO_REGISTRY"|"$STUDIO_REGISTRY/") pass "S2 the @spideriq packages come from $STUDIO_REGISTRY" ;;
@@ -44,46 +45,71 @@ case "$reg" in
       || { fail "S2 could not set the @spideriq registry."; info "Run: npm config set @spideriq:registry $STUDIO_REGISTRY"; exit 1; }
     ;;
 esac
-if npm whoami --registry "$STUDIO_REGISTRY" >/dev/null 2>&1; then
-  pass "S2 signed in to $STUDIO_REGISTRY"
-else
-  fail "S2 not signed in to $STUDIO_REGISTRY (the dev server is only served to a signed-in person)."
-  info "Run: npm login --registry $STUDIO_REGISTRY"
+
+# ── S3 the CLI, then the dev server with your SpiderIQ key ──────────────
+npm_failed() {
+  fail "$1"
+  if grep -q EACCES "$STUDIO_ROOT/.studio-npm.log" 2>/dev/null; then
+    info "npm may not write to its global folder. Fix it once (no sudo needed):"
+    info "  mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global"
+    info "  echo 'export PATH=~/.npm-global/bin:\$PATH' >> ~/.zshrc && source ~/.zshrc"
+  else
+    info "The last lines it wrote:"
+    tail -n 5 "$STUDIO_ROOT/.studio-npm.log" 2>/dev/null | sed 's/^/       /'
+  fi
   info "Then run this script again."
   exit 1
-fi
-
-# ── S3 CLI + dev server at the registry's latest ────────────────────────
+}
 cli_latest="$(latest_of @spideriq/cli)"
-dev_latest="$(latest_of @spideriq/dev-server)"
-if [ -z "$cli_latest" ] || [ -z "$dev_latest" ]; then
-  fail "S3 could not read the latest versions from $STUDIO_REGISTRY."
-  info "Check the sign-in above (npm whoami --registry $STUDIO_REGISTRY) and your network."
+if [ -z "$cli_latest" ]; then
+  fail "S3 could not read the latest @spideriq/cli from $STUDIO_REGISTRY."
+  info "Check your network, then run this again."
   exit 1
 fi
 cli_have="$(installed_of @spideriq/cli)"
-dev_have="$(installed_of @spideriq/dev-server)"
-if [ "$cli_have" = "$cli_latest" ] && [ "$dev_have" = "$dev_latest" ]; then
-  pass "S3 @spideriq/cli $cli_have and @spideriq/dev-server $dev_have (the latest)"
+if [ "$cli_have" = "$cli_latest" ]; then
+  pass "S3 @spideriq/cli $cli_have (the latest)"
 else
-  info "S3 installing @spideriq/cli@$cli_latest and @spideriq/dev-server@$dev_latest (you have: cli ${cli_have:-none}, dev-server ${dev_have:-none})"
-  if npm install -g "@spideriq/cli@$cli_latest" "@spideriq/dev-server@$dev_latest" --registry "$STUDIO_REGISTRY" >/dev/null 2>"$STUDIO_ROOT/.studio-npm.log"; then
+  info "S3 installing @spideriq/cli@$cli_latest (you have: ${cli_have:-none})"
+  if npm install -g "@spideriq/cli@$cli_latest" --registry "$STUDIO_REGISTRY" >/dev/null 2>"$STUDIO_ROOT/.studio-npm.log"; then
     rm -f "$STUDIO_ROOT/.studio-npm.log"
-    pass "S3 installed @spideriq/cli $cli_latest and @spideriq/dev-server $dev_latest"
+    pass "S3 installed @spideriq/cli $cli_latest"
   else
-    fail "S3 the install failed."
-    if grep -q EACCES "$STUDIO_ROOT/.studio-npm.log" 2>/dev/null; then
-      info "npm may not write to its global folder. Fix it once (no sudo needed):"
-      info "  mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global"
-      info "  echo 'export PATH=~/.npm-global/bin:\$PATH' >> ~/.zshrc && source ~/.zshrc"
-    else
-      info "The last lines npm wrote:"
-      tail -n 5 "$STUDIO_ROOT/.studio-npm.log" 2>/dev/null | sed 's/^/       /'
-    fi
-    info "Then run this script again."
-    exit 1
+    npm_failed "S3 the CLI install failed."
   fi
 fi
+# The dev server is never on the package server for anonymous readers: the CLI downloads it
+# with your SpiderIQ key, checks it, and installs it beside the CLI.
+ws="${SPIDERIQ_DESIGN_WORKSPACE:-}"
+dev_have="$(installed_of @spideriq/dev-server)"
+dev_server_latest "$ws"
+case "$DEV_CHECK_RC" in
+  0) rm -f "$STUDIO_ROOT/.studio-dev.log"; pass "S3 @spideriq/dev-server $dev_have (the latest)" ;;
+  3)
+    info "S3 installing @spideriq/dev-server@$DEV_LATEST with your SpiderIQ key (you have: ${dev_have:-none})"
+    if (cd "$STUDIO_ROOT" && if [ -n "$ws" ]; then spideriq dev install -w "$ws"; else spideriq dev install; fi) >"$STUDIO_ROOT/.studio-npm.log" 2>&1; then
+      rm -f "$STUDIO_ROOT/.studio-npm.log" "$STUDIO_ROOT/.studio-dev.log"
+      pass "S3 installed @spideriq/dev-server $DEV_LATEST"
+    else
+      npm_failed "S3 the dev server install failed."
+    fi
+    ;;
+  *)
+    fail "S3 the dev server is downloaded with your SpiderIQ key, and the key is missing or lacks the dev:server scope."
+    info "What the CLI said:"
+    sed -n '1,6p' "$STUDIO_ROOT/.studio-dev.log" 2>/dev/null | sed 's/^/       /'
+    rm -f "$STUDIO_ROOT/.studio-dev.log"
+    if [ -z "$ws" ]; then
+      info "Copy .env.example to .env and set SPIDERIQ_DESIGN_WORKSPACE to the cli_… id you design in first."
+    fi
+    info "Run the auth request line above (or, with no key yet, these three), approve the email, then run this script again:"
+    info "  unset SPIDERIQ_TOKEN SPIDERIQ_WORKSPACE"
+    info "  spideriq auth request --email ${SPIDERIQ_EMAIL:-<your email>} --workspace ${ws:-<cli_…>} --scopes $STUDIO_SCOPES"
+    info "  spideriq use ${ws:-<cli_…>}"
+    info "Your key already holds more scopes? Keep them: a new key replaces the old one's scopes (the CLI's line above lists them)."
+    exit 1
+    ;;
+esac
 if spideriq dev --help >/dev/null 2>&1; then
   pass "S3 spideriq dev answers"
 else
@@ -162,9 +188,9 @@ else
     fail "S6 not signed in to $ws."
     info "Run these three, and approve the email in between:"
     info "  unset SPIDERIQ_TOKEN SPIDERIQ_WORKSPACE"
-    info "  spideriq auth request --email ${SPIDERIQ_EMAIL:-<your email>} --workspace $ws"
+    info "  spideriq auth request --email ${SPIDERIQ_EMAIL:-<your email>} --workspace $ws --scopes $STUDIO_SCOPES"
     info "  spideriq use $ws"
-    info "A starter (Workflow 3) also needs: --scopes content:read,content:write,content:deploy,site:build,site:publish"
+    info "A starter (Workflow 3) asks for: --scopes $STUDIO_STARTER_SCOPES"
   fi
 fi
 

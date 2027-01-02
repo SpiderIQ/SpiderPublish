@@ -6,6 +6,10 @@
 STUDIO_REGISTRY="https://npm.spideriq.ai"
 STUDIO_SKILLS="competitor-web competitor-app factory-site-by-section"
 STUDIO_SKILL_VENDOR="@di-atomic"
+# The scopes a designer's SpiderIQ key asks for. dev:server downloads the dev server
+# (`spideriq dev install`): no second login on the package server. A starter adds site:build,site:publish.
+STUDIO_SCOPES="jobs:submit,jobs:read,content:read,content:write,content:deploy,dev:server"
+STUDIO_STARTER_SCOPES="$STUDIO_SCOPES,site:build,site:publish"
 
 STUDIO_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STUDIO_ROOT="$(cd "$STUDIO_SCRIPTS/.." && pwd)"
@@ -47,7 +51,8 @@ ver_ge() {
   [ "$(printf '%s\n%s\n' "$2" "$1" | sort -t. -k1,1n -k2,2n -k3,3n | head -n1)" = "$2" ]
 }
 
-# The registry's latest version of a package (the floor; never typed).
+# The registry's latest version of a public package (the floor; never typed). Not for the
+# dev server: the registry serves it to no anonymous reader; use dev_server_latest.
 latest_of() {
   case "$1" in
     @spideriq/*) npm view "$1" version --registry "$STUDIO_REGISTRY" 2>/dev/null | tail -n1 ;;
@@ -82,4 +87,18 @@ signed_in_workspace() {
     out="$(cd "$STUDIO_ROOT" && spideriq auth whoami 2>/dev/null)"
   fi
   printf '%s\n' "$out" | sed -n 's/^[[:space:]]*Client ID:[[:space:]]*\(cli_[A-Za-z0-9_]*\).*/\1/p' | head -n1
+}
+
+# The dev server's latest version, read with the SpiderIQ key (`spideriq dev install --check`).
+# Sets DEV_LATEST and DEV_CHECK_RC: 0 installed, 3 not installed or behind, anything else a
+# refusal whose words are in $STUDIO_ROOT/.studio-dev.log (no key is ever in them).
+dev_server_latest() {
+  local ws="${1:-}" out
+  if [ -n "$ws" ]; then
+    out="$(cd "$STUDIO_ROOT" && spideriq dev install --check -w "$ws" 2>"$STUDIO_ROOT/.studio-dev.log")"
+  else
+    out="$(cd "$STUDIO_ROOT" && spideriq dev install --check 2>"$STUDIO_ROOT/.studio-dev.log")"
+  fi
+  DEV_CHECK_RC=$?
+  DEV_LATEST="$(printf '%s\n' "$out" | tail -n1)"
 }

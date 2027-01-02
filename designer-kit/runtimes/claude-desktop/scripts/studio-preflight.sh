@@ -269,9 +269,13 @@ if have spideriq; then
   cli_have="$(spideriq --version 2>/dev/null | tail -n1)"
   cli_floor="$(latest_of @spideriq/cli)"
   dev_have="$(installed_of @spideriq/dev-server)"
-  dev_floor="$(latest_of @spideriq/dev-server)"
-  if [ -z "$cli_floor" ] || [ -z "$dev_floor" ]; then
-    fail "P1 cannot read the latest versions from $STUDIO_REGISTRY (signed in? npm whoami --registry $STUDIO_REGISTRY)"; p1=1
+  dev_server_latest "${SPIDERIQ_DESIGN_WORKSPACE:-}"
+  dev_floor="$DEV_LATEST"
+  rm -f "$STUDIO_ROOT/.studio-dev.log"
+  if [ -z "$cli_floor" ]; then
+    fail "P1 cannot read the latest @spideriq/cli from $STUDIO_REGISTRY (your network?)"; p1=1
+  elif [ "$DEV_CHECK_RC" != 0 ] && [ "$DEV_CHECK_RC" != 3 ]; then
+    fail "P1 cannot read the dev server's latest version with your SpiderIQ key (it needs the dev:server scope). Run scripts/studio-setup.sh"; p1=1
   else
     if ! ver_ge "$cli_have" "$cli_floor"; then
       fail "P1 @spideriq/cli $cli_have is behind the registry's $cli_floor. Run scripts/studio-setup.sh"; p1=1

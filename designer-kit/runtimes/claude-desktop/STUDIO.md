@@ -79,18 +79,18 @@ bash scripts/studio-setup.sh  # prints PASS per line, or what to fix; run it aga
 | # | Step | What the script does | Passes when |
 |---|---|---|---|
 | S1 | Node 18 or newer | checks `node --version` | v18 or higher |
-| S2 | Our package server | sets the `@spideriq` registry to `https://npm.spideriq.ai`; you run `npm login --registry https://npm.spideriq.ai` | `npm whoami --registry https://npm.spideriq.ai` answers |
-| S3 | The CLI and the dev server | installs `@spideriq/cli` and `@spideriq/dev-server` at the registry's latest version | `spideriq dev --help` exits 0. The dev server never comes with the CLI on its own |
+| S2 | Our package server | sets the `@spideriq` registry to `https://npm.spideriq.ai`. No sign-in to it: your SpiderIQ key is enough | `npm config get @spideriq:registry` names it |
+| S3 | The CLI and the dev server | installs `@spideriq/cli` at the registry's latest, then `spideriq dev install` downloads the dev server with your SpiderIQ key, checks it and installs it. The key needs the `dev:server` scope; without a key the script prints the sign-in lines (S6's, with the scopes) | `spideriq dev --help` exits 0. The dev server never comes with the CLI on its own |
 | S4 | The skill installer | installs `@opvs-ai/skills` at its latest version | `opvs-skills --version` answers |
 | S5 | The three design skills | `opvs-skills install @di-atomic/<skill> --runtime antigravity --dest .` for each | they are in `.agents/skills/`, which **Antigravity and Codex both read** |
-| S6 | Sign in to the workspace you design in | prints the steps: `unset SPIDERIQ_TOKEN SPIDERIQ_WORKSPACE`, `spideriq auth request --email <you> --workspace <cli_id>` (approve the email), `spideriq use <cli_id>` | the CLI names that workspace. A leftover `SPIDERIQ_TOKEN` silently wins over the saved login. A starter also needs `--scopes content:read,content:write,content:deploy,site:build,site:publish` |
+| S6 | Sign in to the workspace you design in | prints the steps: `unset SPIDERIQ_TOKEN SPIDERIQ_WORKSPACE`, `spideriq auth request --email <you> --workspace <cli_id>` (approve the email), `spideriq use <cli_id>` | the CLI names that workspace. A leftover `SPIDERIQ_TOKEN` silently wins over the saved login. Ask with `--scopes jobs:submit,jobs:read,content:read,content:write,content:deploy,dev:server` (`dev:server` is the dev server download); a starter adds `site:build,site:publish`. A new key replaces the old one's scopes, so list every scope you use |
 | S7 | VS Code extension (optional) | — | `SpiderIQ.spideriq-publish` 0.6.2 or later, from Open VSX |
 
 **Where to design:**
 - a whole template: the design workspace SpiderIQ gives you, where every visitor feature is filled in (blog, press, courses, directory, forms, gallery, members).
 - a shelf section or component: a test site of your own workspace. Shelf parts are added under SpiderIQ's authoring brand only after review.
 
-**Versions:** the scripts read the newest version from the package server every time and never trust a number written here. Template mode in the dev server (`spideriq dev --site <domain> --template`, every visitor screen at `/__template`) comes with the dev-server release after 1.2.1; the preflight tells you whether yours has it.
+**Versions:** the scripts read the newest version every time (the CLI's from the package server, the dev server's with your SpiderIQ key) and never trust a number written here. Template mode in the dev server (`spideriq dev --site <domain> --template`, every visitor screen at `/__template`) comes with the dev-server release after 1.2.1; the preflight tells you whether yours has it.
 
 ## The three skills
 
