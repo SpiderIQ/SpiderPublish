@@ -153,12 +153,37 @@ bash scripts/studio-check.sh <test site>/components/<name> --receipt <records>.j
 
 | You made | Hand in |
 |---|---|
-| one section or component | Today: give SpiderIQ the folder (`<test site>/components/<name>`) and the pictures, on a card on your SpiderIQ design board. SpiderIQ reviews it and puts it on the shelf. A command to hand in one part (`submit-component`) comes later |
-| a whole template | Today: the same, with the `theme/` folder and the pictures of every screen. Handing in a whole theme from the dev server comes later |
+| one section or component | With `@spideriq/cli` 1.104.0 or newer (`spideriq --version`), from the folder that holds `<test site>/`: `spideriq dev submit-component <name> --site <test site> --dry-run` runs the shelf's checks and lists every finding; nothing is stored. When it passes, run the same line without `--dry-run`. The folder needs two more things first: see "One part: what the folder needs" below |
+| a whole template | Today: give SpiderIQ the `theme/` folder and the pictures of every screen, on a card on your SpiderIQ design board. Handing in a whole theme from the dev server comes later |
 | a starter | `spideriq site submit-starter --slug <niche-look> --niche <niche> --vendor <startup>`; SpiderIQ approves it |
 | a palette | its name and its twelve colours (six light, six dark), on a card on your design board |
 
 Nothing is published to the shared shelf by you: that is a review step.
+
+**One part: what the folder needs.** The hand-in reads `components/<name>/` the way `spideriq dev push` does (`component.json`, `template.liquid`, `style.css`, `script.js`, `props.schema.json`, `props.json`, and each layout's files), plus two things beside them:
+
+```
+<test site>/components/<name>/
+  notes.json            the notes for agents (rule R12)
+  pictures/light.png    the part in the light palette
+  pictures/dark.png     the part in the dark palette
+  pictures/phone.png    the part at phone width (390)
+```
+
+- `notes.json`: `use_when` (when an agent should pick it), `avoid_when` (when it should not) and `example` (the props of one real use) must not be empty. It may also hold `fields` (one line per field, `{"<field>": "<line>"}`), `tags` (a list of words) and `marketplace_category` (the shelf category; `--category <slug>` on the command line wins over it). Give the category now: an approval needs one.
+- The pictures: png, jpg or webp, at most 1.5 MB each, all three.
+- The name is the folder's name: small letters, numbers and dashes. A name starting with `sys-` is SpiderIQ's own and is refused.
+
+**A refusal** lists every finding at once, one line each, and stores nothing (not even a picture):
+
+```
+  ✗ notes.avoid_when: empty — Say when an agent should not.
+  ✗ pictures.phone: missing — Hand in a phone picture: png, jpeg or webp, at most 1500000 bytes.
+```
+
+Each line is `where: what was found — how to fix it`. Fix every line in the folder and run the hand-in again; `--dry-run` first.
+
+**After it is handed in:** `spideriq dev submissions --site <test site>` lists every hand-in of your workspace with its status: `submitted` (waiting), `approved` or `rejected` (with the reviewer's reason). A SpiderIQ super admin reviews it. An approved part is on the shelf for every client's website. A rejected one stays rejected: fix the folder and hand it in again, which makes a new version. While one version waits, a second hand-in of the same name is refused; a hand-in with exactly the files and notes of the last approved version is refused too.
 
 ## The rules
 
